@@ -1,7 +1,8 @@
 # Values cho Helm chart traefik (https://traefik.github.io/charts).
+# Chart có schema chặt: khóa nào không có trong schema sẽ bị từ chối.
 
 service:
-  type: LoadBalancer
+  # Service mặc định của chart đã là LoadBalancer (service.spec.type), không khai báo lại
   annotations:
     # Xin đúng IP này từ MetalLB, để Caddy luôn trỏ về một địa chỉ cố định
     metallb.io/loadBalancerIPs: 10.10.50.200
