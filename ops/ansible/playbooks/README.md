@@ -1,3 +1,3 @@
 # ansible/playbooks
 
-🚧 Chưa có code. Xem [ops/README.md](../../README.md) để biết vai trò của thư mục này.
+Xem [ops/README.md](../../README.md). Playbook hiện có: `caddy.yml` (đẩy Caddyfile lên LXC Caddy).

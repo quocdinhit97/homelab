@@ -1,0 +1,19 @@
+---
+# Đẩy Caddyfile lên máy. Caddy kiểm tra file mới TRƯỚC khi thay file cũ:
+# nếu file lỗi, task dừng và Caddy vẫn chạy với cấu hình cũ.
+- name: Cập nhật Caddyfile
+  ansible.builtin.copy:
+    src: Caddyfile
+    dest: /etc/caddy/Caddyfile
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+    validate: caddy validate --adapter caddyfile --config %s
+  notify: Reload caddy
+
+- name: Đảm bảo Caddy đang chạy và tự bật khi khởi động
+  ansible.builtin.systemd:
+    name: caddy
+    state: started
+    enabled: true

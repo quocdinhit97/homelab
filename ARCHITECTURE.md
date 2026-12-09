@@ -47,6 +47,7 @@ Internet ─ VNPT modem (bridge) ─ PPPoE ─ MikroTik hEX RB750Gr3
 | `.30` | K3s master (`k3s.home.lab`) | VM | k3s server, chưa có workload |
 | `.40` | Tailscale | LXC | subnet router |
 | `.50` | Keycloak | LXC | chưa cấu hình, `:8080` |
+| `.60` | gha-runner | LXC | 🚧 dự kiến, self-hosted runner GitHub Actions |
 | `.111` | cloudflared | LXC | connector thứ 2 của cùng tunnel |
 | `.200` | Traefik (MetalLB VIP) | K3s | Ingress cho `*.apps.home.lab`, `argocd.home.lab` |
 | `.201-.220` | MetalLB pool | dự trữ | |
@@ -69,6 +70,11 @@ Thứ tự boot: PostgreSQL → Caddy → cloudflared → Tailscale → Keycloak
 
 - Immich: ảnh trên SSD USB + DB trong Docker, **chưa có backup**. Rủi ro lớn nhất.
 - Proxmox: chưa có backup job. NAS và UPS (+ NUT) chưa mua.
+
+## Caddy GitOps
+
+- Caddyfile ở `ops/ansible/roles/caddy/files/Caddyfile`, playbook `ops/ansible/playbooks/caddy.yml` (copy + `caddy validate` + reload khi đổi).
+- `.github/workflows/caddy.yml`: PR chạy validate + `--check --diff`, merge `main` chạy playbook. Runner self-hosted nhãn `homelab` (LXC `.60`, SSH key của runner vào root@caddy). Không sửa Caddyfile tay trên máy.
 
 ## K3s
 

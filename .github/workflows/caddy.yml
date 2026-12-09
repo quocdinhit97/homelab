@@ -1,0 +1,51 @@
+name: Caddy
+
+on:
+  pull_request:
+    paths:
+      - 'ops/ansible/roles/caddy/**'
+      - 'ops/ansible/playbooks/caddy.yml'
+      - 'ops/ansible/inventory/**'
+      - '.github/workflows/caddy.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ops/ansible/roles/caddy/**'
+      - 'ops/ansible/playbooks/caddy.yml'
+      - 'ops/ansible/inventory/**'
+      - '.github/workflows/caddy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caddy
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: ops/ansible
+
+jobs:
+  check:
+    name: Validate (PR)
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, homelab]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntactic validation of Caddyfile
+        run: caddy validate --adapter caddyfile --config roles/caddy/files/Caddyfile
+      - name: Syntax check of playbook
+        run: ansible-playbook playbooks/caddy.yml --syntax-check
+      - name: Preview changes on Caddy server
+        run: ansible-playbook playbooks/caddy.yml --check --diff
+
+  deploy:
+    name: Deploy (main)
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, homelab]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy Caddyfile
+        run: ansible-playbook playbooks/caddy.yml --diff

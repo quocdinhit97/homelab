@@ -35,6 +35,7 @@ Dải `.2` đến `.99` của mỗi mạng dành cho IP tĩnh.
 | `10.10.50.30` | K3s master (`k3s.home.lab`) | VM | ✅ Chưa có workload |
 | `10.10.50.40` | Tailscale (subnet router) | LXC | ✅ |
 | `10.10.50.50` | Keycloak | LXC | 🚧 Chưa cấu hình |
+| `10.10.50.60` | GitHub Actions runner | LXC | 🚧 Dự kiến |
 | `10.10.50.111` | cloudflared | LXC | ✅ |
 | `10.10.50.200` | Traefik (VIP của K3s) | MetalLB | ✅ |
 | `10.10.50.201` đến `.220` | MetalLB pool còn trống | Reserved | |

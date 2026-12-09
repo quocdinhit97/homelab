@@ -21,6 +21,7 @@ const sidebars: SidebarsConfig = {
         'journey/tailscale',
         'journey/infrastructure-as-code',
         'journey/metallb-traefik',
+        'journey/caddy-gitops',
       ],
     },
   ],

@@ -25,6 +25,7 @@
 - **Không port-forward từ WAN.** Không public PostgreSQL `5432`. Giao diện quản trị public phải có Cloudflare Access. Quản trị từ xa dùng Tailscale.
 - **K3s**: master là VM `10.10.50.30` (node `k3s-master`), worker là Dell. `servicelb` và `traefik` đi kèm K3s đã tắt; MetalLB (L2, pool `10.10.50.200-220`, chỉ quảng bá trên `k3s-master`) và Traefik do Argo CD cài từ `ops/kubernetes/platform/`. CRD-dependent config dùng sync-wave và `SkipDryRunOnMissingResource`. Argo CD tự quản lý chính nó qua Application `argocd`; đổi cấu hình Argo CD bằng cách sửa `ops/kubernetes/bootstrap/argocd/values.yaml` và push, không `helm upgrade` tay. Phiên bản chart trong lệnh bootstrap và trong `applications/argocd.yaml` phải giống nhau.
 - **Immich** ở lại Docker trên Dell cho tới khi có storage dùng chung. Không chuyển vào K3s trước khi có backup.
+- **Caddy**: chỉ sửa `ops/ansible/roles/caddy/files/Caddyfile` qua PR. Workflow `caddy.yml` validate khi mở PR và triển khai khi merge. Không sửa tay trên LXC (sẽ bị ghi đè). Workflow chạy trên self-hosted runner chỉ được nhận PR từ chính repo, không từ fork.
 - **PostgreSQL** `10.10.50.25` chạy ngoài K3s. Mỗi app một database và một role, không dùng superuser.
 - **Firewall tách mạng chưa bật.** Khi bật phải mở kèm các ngoại lệ ghi trong `docs/docs/reference/firewall-policy.md`.
 

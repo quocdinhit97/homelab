@@ -29,7 +29,7 @@ ops/
 ## Dựng lại từ đầu
 
 1. `tofu/`: tạo VM/LXC, cấu hình MikroTik, Cloudflare. 🚧 chưa có code.
-2. `ansible/`: cài K3s và các service trong LXC. 🚧 chưa có code. Hiện K3s đã cài tay: master là VM `10.10.50.30`, worker là Dell (`dell-worker`). Xem chương 10 trong `docs/`.
+2. `ansible/`: cài K3s và các service trong LXC. Hiện có role `caddy` (Caddyfile qua PR, workflow `.github/workflows/caddy.yml`, chương 14 trong `docs/`). Các role khác 🚧. Hiện K3s đã cài tay: master là VM `10.10.50.30`, worker là Dell (`dell-worker`). Xem chương 10 trong `docs/`.
 3. **Bootstrap Argo CD** (chạy tay 1 lần, từ máy có kubeconfig, đứng ở gốc repo):
    ```bash
    helm repo add argo https://argoproj.github.io/argo-helm && helm repo update

@@ -44,7 +44,9 @@ flowchart LR
 | **Nội bộ** | `xxx.home.lab` | Caddy tự cấp bằng `tls internal` | `pve.home.lab`, `aruba.home.lab`, `zte.home.lab` |
 | **Public** | `http://xxx.quocdinh.dev` | Cloudflare terminate ở edge, cloudflared gửi HTTP vào Caddy | `pve.quocdinh.dev`, `auth.quocdinh.dev` |
 
-## Caddyfile hiện tại
+## Caddyfile
+
+File thật nằm trong repo ở `ops/ansible/roles/caddy/files/Caddyfile` và được đẩy lên máy qua Git, xem [chương 14](./caddy-gitops.md). Nội dung:
 
 ```text title="/etc/caddy/Caddyfile"
 # Public, đi vào từ cloudflared

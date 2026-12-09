@@ -1,0 +1,53 @@
+# Caddyfile của LXC Caddy (10.10.50.20).
+# File này được Ansible đẩy lên máy. Đừng sửa tay trên máy: lần chạy sau sẽ ghi đè.
+
+# Public, đi vào từ cloudflared
+http://pve.quocdinh.dev {
+	reverse_proxy https://10.10.50.10:8006 {
+		transport http {
+			tls_insecure_skip_verify # Proxmox dùng self-signed cert
+		}
+	}
+}
+
+http://auth.quocdinh.dev {
+	reverse_proxy 10.10.50.50:8080 {
+		header_up X-Forwarded-Proto https
+		header_up X-Forwarded-Host {host}
+		header_up X-Forwarded-Port 443
+	}
+}
+
+# Nội bộ, đi vào từ mạng Work hoặc Tailscale
+pve.home.lab {
+	tls internal
+	reverse_proxy https://10.10.50.10:8006 {
+		transport http {
+			tls_insecure_skip_verify
+		}
+	}
+}
+
+aruba.home.lab {
+	tls internal
+	reverse_proxy https://10.10.12.3:4343 {
+		transport http {
+			tls_insecure_skip_verify
+		}
+	}
+}
+
+zte.home.lab {
+	tls internal
+	reverse_proxy https://192.168.4.3 {
+		transport http {
+			tls_insecure_skip_verify
+		}
+	}
+}
+
+# Ứng dụng trong K3s, đi qua Traefik (MetalLB VIP)
+*.apps.home.lab, argocd.home.lab {
+	tls internal
+	reverse_proxy 10.10.50.200:80
+}
