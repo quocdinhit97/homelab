@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 440" width="600" height="440" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4fd1b0" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#1E88E5" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBAE40"/>
+      <stop offset="1" stop-color="#F38020"/>
+    </linearGradient>
+    <linearGradient id="pc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3f47"/>
+      <stop offset="1" stop-color="#1f2328"/>
+    </linearGradient>
+    <linearGradient id="router" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a5560"/>
+      <stop offset="1" stop-color="#293239"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e3f2fd"/>
+      <stop offset="1" stop-color="#bbdefb"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".18"/>
+    </filter>
+    <style>
+      .blink { animation: blink 1.6s ease-in-out infinite; }
+      .blink2 { animation: blink 1.1s ease-in-out infinite .4s; }
+      .blink3 { animation: blink 2.2s ease-in-out infinite .8s; }
+      .float1 { animation: float 4s ease-in-out infinite; }
+      .float2 { animation: float 4s ease-in-out infinite 1.3s; }
+      .float3 { animation: float 4s ease-in-out infinite 2.6s; }
+      .dash { stroke-dasharray: 8 8; animation: dash 1.2s linear infinite; }
+      .twinkle { animation: twinkle 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      @keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
+      @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+      @keyframes dash { to { stroke-dashoffset: -32 } }
+      @keyframes twinkle { 0%,100% { opacity: .2; transform: scale(.7) } 50% { opacity: 1; transform: scale(1) } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important } }
+    </style>
+  </defs>
+
+  <!-- background blob -->
+  <path d="M70 230C60 130 160 50 290 55c130 5 250 60 255 170 5 110-90 180-230 185C175 415 80 330 70 230z" fill="url(#bg)"/>
+
+  <!-- sparkles -->
+  <g fill="#4fd1b0">
+    <path class="twinkle" d="M95 90l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+    <path class="twinkle" style="animation-delay:1s" d="M565 240l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+    <path class="twinkle" style="animation-delay:2s" d="M330 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+  </g>
+
+  <!-- cloud (Internet / Cloudflare) -->
+  <g filter="url(#shadow)">
+    <path d="M430 120c-22 0-38-15-38-34 0-18 15-32 34-33 6-20 25-34 47-34 25 0 46 18 49 41 18 2 32 15 32 31 0 17-15 29-33 29z" fill="url(#cloud)"/>
+  </g>
+  <path d="M452 92h70" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+  <path d="M462 104h44" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+
+  <!-- cables -->
+  <path id="wan" d="M190 278 C180 160 300 90 398 96" fill="none" stroke="#F38020" stroke-width="4" class="dash" stroke-linecap="round"/>
+  <path id="lan" d="M232 300 C270 300 280 300 318 300" fill="none" stroke="#43A047" stroke-width="5" stroke-linecap="round"/>
+  <path id="main" d="M118 318 C130 318 140 318 150 318" fill="none" stroke="#1E88E5" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- packets -->
+  <circle r="6" fill="#F38020" stroke="#fff" stroke-width="2">
+    <animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#wan"/></animateMotion>
+  </circle>
+  <circle r="6" fill="#F38020" stroke="#fff" stroke-width="2" visibility="hidden">
+    <set attributeName="visibility" to="visible" begin="1.3s"/>
+    <animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#wan"/></animateMotion>
+  </circle>
+  <circle r="5" fill="#43A047" stroke="#fff" stroke-width="2">
+    <animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#lan"/></animateMotion>
+  </circle>
+
+  <!-- desk -->
+  <rect x="40" y="350" width="520" height="14" rx="7" fill="#8d6e63"/>
+  <rect x="70" y="364" width="12" height="56" rx="4" fill="#795548"/>
+  <rect x="518" y="364" width="12" height="56" rx="4" fill="#795548"/>
+
+  <!-- laptop -->
+  <g filter="url(#shadow)">
+    <rect x="22" y="248" width="104" height="72" rx="8" fill="#37474f"/>
+    <rect x="30" y="256" width="88" height="56" rx="4" fill="url(#screen)"/>
+    <path d="M10 320h128l-8 14H18z" fill="#546e7a"/>
+  </g>
+  <!-- mini diagram on laptop screen -->
+  <rect x="38" y="264" width="20" height="14" rx="3" fill="#1E88E5"/>
+  <rect x="64" y="264" width="20" height="14" rx="3" fill="#43A047"/>
+  <rect x="90" y="264" width="20" height="14" rx="3" fill="#E53935"/>
+  <rect x="38" y="286" width="72" height="5" rx="2.5" fill="#90caf9"/>
+  <rect x="38" y="296" width="48" height="5" rx="2.5" fill="#90caf9"/>
+
+  <!-- router (MikroTik) -->
+  <g filter="url(#shadow)">
+    <rect x="148" y="282" width="86" height="42" rx="8" fill="url(#router)"/>
+  </g>
+  <g fill="#cfd8dc">
+    <rect x="158" y="306" width="10" height="9" rx="1.5"/>
+    <rect x="172" y="306" width="10" height="9" rx="1.5"/>
+    <rect x="186" y="306" width="10" height="9" rx="1.5"/>
+    <rect x="200" y="306" width="10" height="9" rx="1.5"/>
+    <rect x="214" y="306" width="10" height="9" rx="1.5"/>
+  </g>
+  <circle cx="160" cy="292" r="3" fill="#66bb6a" class="blink"/>
+  <circle cx="170" cy="292" r="3" fill="#66bb6a" class="blink2"/>
+  <circle cx="180" cy="292" r="3" fill="#ffa726" class="blink3"/>
+
+  <!-- mini PC (ThinkCentre) -->
+  <g filter="url(#shadow)">
+    <rect x="318" y="270" width="190" height="80" rx="10" fill="url(#pc)"/>
+  </g>
+  <rect x="318" y="270" width="190" height="10" rx="5" fill="#fff" opacity=".06"/>
+  <g stroke="#555b63" stroke-width="3" stroke-linecap="round">
+    <path d="M420 296h70M420 308h70M420 320h70M420 332h70"/>
+  </g>
+  <rect x="334" y="292" width="40" height="6" rx="3" fill="#E2231A"/>
+  <circle cx="340" cy="330" r="5" fill="#66bb6a" class="blink"/>
+  <rect x="352" y="326" width="22" height="8" rx="2" fill="#444a52"/>
+  <rect x="380" y="326" width="22" height="8" rx="2" fill="#444a52"/>
+
+  <!-- floating LXC / services -->
+  <g class="float1">
+    <g filter="url(#shadow)"><rect x="318" y="150" width="56" height="56" rx="14" fill="#E57000"/></g>
+    <path d="M332 164l28 28M360 164l-28 28" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g class="float2">
+    <g filter="url(#shadow)"><rect x="386" y="170" width="56" height="56" rx="14" fill="#1F88C0"/></g>
+    <circle cx="414" cy="198" r="14" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M414 184v-6M414 218v-6" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g class="float3">
+    <g filter="url(#shadow)"><rect x="454" y="150" width="56" height="56" rx="14" fill="#336791"/></g>
+    <ellipse cx="482" cy="166" rx="14" ry="5" fill="#fff"/>
+    <path d="M468 166v24c0 3 6 6 14 6s14-3 14-6v-24" fill="none" stroke="#fff" stroke-width="4"/>
+    <path d="M468 178c0 3 6 6 14 6s14-3 14-6" fill="none" stroke="#fff" stroke-width="4"/>
+  </g>
+  <!-- connectors from services to PC -->
+  <g stroke="#43A047" stroke-width="2" stroke-dasharray="4 5" opacity=".7">
+    <path d="M346 210v58M414 230v38M482 210v58"/>
+  </g>
+
+  <!-- plant -->
+  <path d="M540 350c-2-20 0-34 8-46M540 350c-10-14-18-22-30-26M540 350c6-16 14-24 26-28" fill="none" stroke="#43A047" stroke-width="5" stroke-linecap="round"/>
+  <rect x="526" y="330" width="28" height="22" rx="4" fill="#a1887f"/>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToyMzBiMGYyMC02MTQyLTRmYTEtYTQzNy0zNzQzN2Q0MzEyYTQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEG96J3ezkuEhvHtOtIbNdcAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo1NjgyYzhlZi04Y2Y1LTRhMDQtOTc2Yi1lYmQzMWE5NWMwYzlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoFjQMz7w9EnhVJmL5oJ6WuQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggT+cjOfAf7BSBoEnTmzkBxGYmEKCl/Hi1ozLnFIdVjT2kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaF0yNp6a3buJC1sDJO+5+HIAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIN+2W82LIKr5emaK+ou8Yh28R23LYD6sDx9P/6yZ1tcoZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GR6YZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjIzMGIwZjIwLTYxNDItNGZhMS1hNDM3LTM3NDM3ZDQzMTJhNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmJmODczMGYyLTA2MjEtNDIxNS05YjMyLTkwZjk3ZDM5MzMzMnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBP5yM58B/sFIGgSdObOQHEZiYQoKX8eLWjMucUh1WNPaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggsJw08kFtBbsIrjFtgPU/lreAwWbXNQvkaPpKPTWlep+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg6CBIU4eRGOYGhm0wDcx0m4rIepxIGOqKHngnolx43V50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQI3qWkNUNIrJOkORZAvE95by/q2Y+UmsxXkOmuV6msKoUj6iYuEg7S0dVtlBgUfrQxRnyLZEO/GPq4ax4xCjE74=</c2pa:manifest></metadata></svg>

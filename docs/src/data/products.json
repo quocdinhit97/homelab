@@ -1,0 +1,147 @@
+[
+  {
+    "id": "mikrotik-hex-rb750gr3",
+    "name": "MikroTik hEX RB750Gr3",
+    "image": "/img/affiliate/mikrotik-hex-rb750gr3.jpg",
+    "fallbackIcon": "mikrotik",
+    "condition": "used",
+    "status": "owned",
+    "price": 850000,
+    "priceDate": null,
+    "url": "https://s.shopee.vn/ujOeHwdFcA",
+    "store": "Shopee",
+    "chapter": "/docs/journey/network-segmentation",
+    "vi": {
+      "role": "Router chính",
+      "specs": [
+        "MT7621A 2 nhân 880 MHz",
+        "256 MB RAM",
+        "5 cổng Gigabit",
+        "RouterOS L4"
+      ]
+    },
+    "en": {
+      "role": "Main router",
+      "specs": [
+        "MT7621A dual-core 880 MHz",
+        "256 MB RAM",
+        "5 Gigabit ports",
+        "RouterOS L4"
+      ]
+    }
+  },
+  {
+    "id": "zte-e1600",
+    "name": "ZTE E1600",
+    "image": "/img/affiliate/zte-e1600.webp",
+    "fallbackIcon": "ap-zte",
+    "condition": "used",
+    "status": "owned",
+    "price": 300000,
+    "priceApprox": true,
+    "priceDate": null,
+    "url": "https://s.shopee.vn/efAZhnM6Jy",
+    "store": "Shopee",
+    "chapter": "/docs/journey/network-segmentation",
+    "vi": {
+      "role": "AP Wi-Fi gia đình",
+      "specs": [
+        "Wi-Fi 6",
+        "Khoảng 25 thiết bị",
+        "Hỗ trợ mesh"
+      ]
+    },
+    "en": {
+      "role": "Family Wi-Fi AP",
+      "specs": [
+        "Wi-Fi 6",
+        "Around 25 devices",
+        "Mesh support"
+      ]
+    }
+  },
+  {
+    "id": "aruba-iap-325",
+    "name": "Aruba IAP-325",
+    "image": "/img/affiliate/aruba-325.jpg",
+    "fallbackIcon": "ap-aruba",
+    "condition": "used",
+    "status": "owned",
+    "price": 800000,
+    "priceApprox": true,
+    "priceDate": null,
+    "url": "https://s.shopee.vn/8c1rihtYlK",
+    "store": "Shopee",
+    "chapter": "/docs/journey/network-segmentation",
+    "vi": {
+      "role": "AP Work + IoT",
+      "specs": [
+        "Wi-Fi 5 Wave 2, 4x4 MU-MIMO",
+        "Nhiều SSID theo VLAN",
+        "WPA2-Enterprise"
+      ]
+    },
+    "en": {
+      "role": "Work + IoT AP",
+      "specs": [
+        "Wi-Fi 5 Wave 2, 4x4 MU-MIMO",
+        "Multiple SSIDs mapped to VLANs",
+        "WPA2-Enterprise"
+      ]
+    }
+  },
+  {
+    "id": "thinkcentre-m710q",
+    "name": "Lenovo ThinkCentre M710q",
+    "image": null,
+    "fallbackIcon": "thinkcentre",
+    "condition": "used",
+    "status": "owned",
+    "price": null,
+    "priceDate": null,
+    "url": "https://s.shopee.vn/CsXRpJG2Tr",
+    "store": "Shopee",
+    "chapter": "/docs/journey/mini-pc-proxmox",
+    "vi": {
+      "role": "Proxmox host 24/7",
+      "specs": [
+        "Xeon E3-1225",
+        "32 GB RAM",
+        "NVMe 256 GB + SSD 128 GB"
+      ]
+    },
+    "en": {
+      "role": "24/7 Proxmox host",
+      "specs": [
+        "Xeon E3-1225",
+        "32 GB RAM",
+        "NVMe 256 GB + SSD 128 GB"
+      ]
+    }
+  },
+  {
+    "id": "ups",
+    "name": "UPS",
+    "image": null,
+    "fallbackIcon": "ups",
+    "condition": "new",
+    "status": "planned",
+    "price": null,
+    "priceDate": null,
+    "url": "https://s.shopee.vn/8hzUjEcPVJ",
+    "store": "Shopee",
+    "chapter": "/docs/journey/backup-resilience",
+    "vi": {
+      "role": "Chống mất điện đột ngột",
+      "specs": [
+        "TODO: model"
+      ]
+    },
+    "en": {
+      "role": "Protection against sudden power loss",
+      "specs": [
+        "TODO: model"
+      ]
+    }
+  }
+]

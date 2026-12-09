@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: nginx-demo
+  namespace: argocd
+
+spec:
+  project: homelab
+
+  source:
+    repoURL: https://github.com/quocdinhit97/homelab.git
+    targetRevision: main
+    path: ops/kubernetes/apps/nginx-demo
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+
+    syncOptions:
+    - CreateNamespace=true

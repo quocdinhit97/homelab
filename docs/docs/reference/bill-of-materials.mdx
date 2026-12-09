@@ -1,0 +1,26 @@
+---
+sidebar_position: 5
+title: Thiết bị (BOM)
+---
+
+import {Products, ProductCostTable} from '@site/src/components/ProductCard';
+
+# Danh sách thiết bị
+
+Toàn bộ thiết bị trong homelab. Mỗi thẻ có link tới chương giới thiệu thiết bị đó.
+
+## Đang dùng
+
+<Products status="owned" />
+
+## Dự kiến mua
+
+<Products status="planned" disclosure={false} />
+
+## Tổng chi phí
+
+<ProductCostTable />
+
+:::tip Thêm hoặc sửa thiết bị
+Dữ liệu nằm ở `src/data/products.json`, ảnh nằm ở `static/img/affiliate/`. Sửa một chỗ, mọi trang có thẻ sản phẩm đều cập nhật theo.
+:::

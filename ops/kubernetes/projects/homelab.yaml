@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+
+metadata:
+  name: homelab
+  namespace: argocd
+
+spec:
+  description: Homelab Project
+
+  # Chỉ cho phép lấy manifest từ repo homelab
+  sourceRepos:
+  - https://github.com/quocdinhit97/homelab.git
+
+  destinations:
+  - namespace: '*'
+    server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist:
+  - group: '*'
+    kind: '*'

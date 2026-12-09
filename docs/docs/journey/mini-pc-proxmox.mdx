@@ -1,0 +1,90 @@
+---
+sidebar_position: 5
+title: 5. Mini PC & Proxmox
+---
+
+import {Products} from '@site/src/components/ProductCard';
+
+# 5. Mua mini PC & cài Proxmox
+
+## Vì sao là mini PC
+
+:::caution TODO
+So sánh các lựa chọn bạn đã cân nhắc (Raspberry Pi, PC cũ, NAS, mini PC...) và lý do chọn ThinkCentre: tiêu thụ điện, độ ồn, giá, khả năng nâng RAM/SSD.
+:::
+
+## Vị trí trong mạng
+
+Bấm vào node có biểu tượng 🛒 để xem sản phẩm.
+
+```mermaid
+flowchart LR
+  MT@{ device: "mikrotik:72", label: "<b>🛒 MikroTik hEX</b><br/>10.10.50.1" }
+  subgraph LAB["HOMELAB · 10.10.50.0/24"]
+    PVE@{ device: "thinkcentre:72", label: "<b>🛒 ThinkCentre M710q</b><br/>Proxmox · 10.10.50.10" }
+  end
+  MT e1@<-->|ether4 · RJ45| PVE
+  e1@{ animate: true }
+  class e1 eLab
+  class LAB zLab
+  click MT href "https://s.shopee.vn/ujOeHwdFcA" _blank
+  click PVE href "https://s.shopee.vn/CsXRpJG2Tr" _blank
+```
+
+## Đang chạy trên Proxmox
+
+| ID | Tên | Loại | IP | Trạng thái |
+|---|---|---|---|---|
+| TODO | Caddy | LXC | `10.10.50.20` | ✅ |
+| TODO | PostgreSQL | LXC | `10.10.50.25` | ✅ Chưa có data |
+| TODO | K3s | VM | `10.10.50.30` | 🚧 Chưa cài gì |
+| TODO | Tailscale | LXC | `10.10.50.40` | ✅ |
+| TODO | Keycloak | LXC | `10.10.50.50` | 🚧 Chưa cấu hình |
+| TODO | cloudflared | LXC | `10.10.50.111` | ✅ |
+
+:::caution TODO
+VMID, template, vCPU, RAM và disk cấp cho từng LXC/VM.
+:::
+
+## Cài Proxmox
+
+:::caution TODO
+- Tạo USB boot, các bước cài, chọn filesystem (ext4/ZFS).
+- Đặt IP tĩnh `10.10.50.10`, gateway `10.10.50.1`.
+- Repository no-subscription, update.
+:::
+
+## Tự phục hồi khi mất điện
+
+- BIOS: bật **Power on after AC loss**.
+- Mỗi VM/LXC quan trọng: `Options → Start at boot → Yes`.
+- Startup order:
+
+```mermaid
+flowchart LR
+  A@{ device: "postgresql", label: "<b>1</b> · PostgreSQL" }
+  B@{ device: "caddy", label: "<b>2</b> · Caddy" }
+  C@{ device: "cloudflared", label: "<b>3</b> · cloudflared" }
+  T@{ device: "tailscale", label: "<b>4</b> · Tailscale" }
+  K@{ device: "keycloak", label: "<b>5</b> · Keycloak" }
+  D@{ device: "k3s", label: "<b>6</b> · K3s VM" }
+  A e1@--> B
+  B e2@--> C
+  C e3@--> T
+  T e4@--> K
+  K e5@--> D
+  e1@{ animate: true }
+  e2@{ animate: true }
+  e3@{ animate: true }
+  e4@{ animate: true }
+  e5@{ animate: true }
+  class e1,e2,e3,e4,e5 eLab
+```
+
+:::tip CPU overcommit
+Cấp `1 core` cho một LXC **không** giữ riêng một physical core. Scheduler của Linux chia sẻ CPU, nên overcommit CPU ở mức hợp lý là bình thường. Cái cần quản lý chặt là **RAM và disk I/O**.
+:::
+
+## Thiết bị trong chương này
+
+<Products ids={['thinkcentre-m710q']} hideChapterLink />

@@ -1,0 +1,308 @@
+.section {
+  margin: 1.5rem 0 2rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--ifm-background-surface-color);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+}
+.planned {
+  border-style: dashed;
+}
+
+/* Ảnh sản phẩm: nền trắng cố định để ảnh shop (nền trắng) không bị lệch trong dark mode */
+.media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+.media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0.75rem;
+}
+.mediaIcon {
+  background: var(--ifm-color-emphasis-100);
+}
+.mediaIcon img {
+  width: 40%;
+  height: auto;
+  padding: 0;
+}
+
+.badges {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  display: flex;
+  gap: 0.35rem;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  color: #fff;
+  background: #546e7a;
+}
+.badgePlanned {
+  background: #7e57c2;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem 1rem;
+  flex: 1;
+}
+.name {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.role {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+}
+.specs {
+  margin: 0.2rem 0 0;
+  padding-left: 1.05rem;
+  font-size: 0.82rem;
+  color: var(--ifm-color-emphasis-700);
+}
+.specs li {
+  margin: 0.1rem 0;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.priceBox {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.price {
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #ee4d2d;
+}
+.priceUnknown {
+  font-size: 0.8rem;
+  color: var(--ifm-color-emphasis-600);
+}
+.priceDate {
+  font-size: 0.72rem;
+  color: var(--ifm-color-emphasis-600);
+}
+.button {
+  background: #ee4d2d; /* Shopee orange */
+  color: #fff;
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.button:hover {
+  color: #fff;
+  text-decoration: none;
+  opacity: 0.9;
+}
+.chapterLink {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ifm-color-emphasis-600);
+  margin-top: 0.35rem;
+}
+.chapterLink:hover {
+  color: var(--ifm-color-primary);
+}
+
+.totalNote {
+  font-size: 0.82rem;
+  color: var(--ifm-color-emphasis-600);
+}
+
+/* ---------- Thẻ nằm ngang (ProductInline) ---------- */
+.inline {
+  --shopee: #ee4d2d;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin: 1.25rem 0 1.75rem;
+  padding: 0.9rem 1.1rem 0.9rem 0.9rem;
+  border-radius: 18px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(238, 77, 45, 0.07), transparent 55%),
+    var(--ifm-background-surface-color);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.04);
+  color: inherit;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.inline:hover {
+  color: inherit;
+  text-decoration: none;
+  transform: translateY(-2px);
+  border-color: rgba(238, 77, 45, 0.35);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 12px 28px rgba(238, 77, 45, 0.12);
+}
+
+.inlineMedia {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.inlineMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+  transition: transform 0.25s ease;
+}
+.inline:hover .inlineMedia img {
+  transform: scale(1.06);
+}
+
+.inlineBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  flex: 1;
+}
+.inlineName {
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+.inlineRole {
+  font-size: 0.82rem;
+  color: var(--ifm-color-emphasis-600);
+}
+.inlineChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+.chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  color: var(--ifm-color-emphasis-800);
+  background: var(--ifm-color-emphasis-100);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  white-space: nowrap;
+}
+
+.inlineAside {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+  padding-left: 1rem;
+  border-left: 1px dashed var(--ifm-color-emphasis-300);
+}
+.inlinePrice {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--shopee);
+}
+.inlineButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #ff6a3d, var(--shopee));
+  box-shadow: 0 4px 12px rgba(238, 77, 45, 0.3);
+  white-space: nowrap;
+}
+.inlineArrow {
+  transition: transform 0.2s ease;
+}
+.inline:hover .inlineArrow {
+  transform: translateX(3px);
+}
+
+[data-theme='dark'] .inline {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(238, 77, 45, 0.12), transparent 55%),
+    var(--ifm-background-surface-color);
+}
+[data-theme='dark'] .chip {
+  color: var(--ifm-color-emphasis-800);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+@media (max-width: 600px) {
+  .inline {
+    flex-wrap: wrap;
+  }
+  .inlineMedia {
+    width: 72px;
+    height: 72px;
+  }
+  .inlineAside {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 0;
+    padding-top: 0.7rem;
+    border-left: none;
+    border-top: 1px dashed var(--ifm-color-emphasis-300);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inline, .inline:hover .inlineMedia img, .inline:hover .inlineArrow {
+    transition: none;
+    transform: none;
+  }
+}

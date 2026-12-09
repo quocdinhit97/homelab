@@ -1,0 +1,34 @@
+# Node / Docusaurus (docs/)
+node_modules/
+build/
+.docusaurus/
+.cache-loader/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Secret, không bao giờ commit
+.env
+.env.*
+*.pem
+*.key
+kubeconfig*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# OpenTofu / Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.example.tfvars
+crash.log
+
+# Ansible
+*.retry
+.vault_pass*

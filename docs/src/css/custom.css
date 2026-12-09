@@ -1,0 +1,99 @@
+:root {
+  --ifm-color-primary: #2e7d6b;
+  --ifm-color-primary-dark: #297061;
+  --ifm-color-primary-darker: #276a5b;
+  --ifm-color-primary-darkest: #20574b;
+  --ifm-color-primary-light: #338a75;
+  --ifm-color-primary-lighter: #35907b;
+  --ifm-color-primary-lightest: #3ca38b;
+  --ifm-code-font-size: 95%;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --diagram-label-bg: #ffffff;
+}
+[data-theme='dark'] {
+  --ifm-color-primary: #4fd1b0;
+  --ifm-color-primary-dark: #35c9a3;
+  --ifm-color-primary-darker: #32be9a;
+  --ifm-color-primary-darkest: #299c7f;
+  --ifm-color-primary-light: #69d8bc;
+  --ifm-color-primary-lighter: #75dbc2;
+  --ifm-color-primary-lightest: #9ae5d3;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  --diagram-label-bg: #1b1b1d;
+}
+
+/* ---------- Mermaid ---------- */
+.docusaurus-mermaid-container {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+}
+
+/* Icon thiết bị: bỏ khung xám mặc định, thêm bóng nhẹ */
+.docusaurus-mermaid-container .image-shape > g:first-of-type path {
+  fill: none !important;
+  stroke: none !important;
+}
+.docusaurus-mermaid-container .image-shape image {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+  transition: transform 0.15s ease;
+  transform-box: fill-box;
+}
+.docusaurus-mermaid-container .image-shape:hover image {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+}
+
+/* Nhãn: nền trong suốt, chữ đậm vừa */
+.docusaurus-mermaid-container .image-shape .labelBkg,
+.docusaurus-mermaid-container .image-shape foreignObject *,
+.docusaurus-mermaid-container .image-shape .label rect {
+  background: transparent !important;
+  fill: transparent !important;
+}
+.docusaurus-mermaid-container .image-shape .nodeLabel {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.docusaurus-mermaid-container .image-shape .nodeLabel strong {
+  font-size: 14px;
+}
+
+/* Vùng mạng: bo góc, tiêu đề in đậm */
+.docusaurus-mermaid-container .cluster rect {
+  rx: 14px;
+  ry: 14px;
+}
+.docusaurus-mermaid-container .cluster-label .nodeLabel {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+/* Nhãn trên đường nối */
+.docusaurus-mermaid-container .edgeLabel .labelBkg,
+.docusaurus-mermaid-container .edgeLabel p,
+.docusaurus-mermaid-container .edgeLabel span {
+  background-color: var(--diagram-label-bg) !important;
+  opacity: 1 !important;
+}
+
+/* Node có `click ... href` (link sản phẩm): gợi ý người đọc rằng có thể bấm */
+.docusaurus-mermaid-container .node.clickable {
+  cursor: pointer;
+}
+.docusaurus-mermaid-container .node.clickable:hover rect,
+.docusaurus-mermaid-container .node.clickable:hover polygon {
+  filter: brightness(1.08);
+  stroke-width: 2.5px;
+}
+
+/* Người dùng bật "reduce motion" thì tắt animation của luồng */
+@media (prefers-reduced-motion: reduce) {
+  .docusaurus-mermaid-container .edge-animation-fast,
+  .docusaurus-mermaid-container .edge-animation-slow,
+  .docusaurus-mermaid-container path[class*='animation'] {
+    animation: none !important;
+  }
+}
+

@@ -1,0 +1,230 @@
+{
+  "productCard.view": {
+    "message": "View on {store}"
+  },
+  "affiliate.disclosure": {
+    "message": "Some product links on this page are Shopee affiliate links. It costs you nothing extra; if you buy through them I earn a small commission that helps keep this project going. Prices shown are what I paid at the time and may have changed."
+  },
+  "home.title": {
+    "message": "The homelab journey"
+  },
+  "home.subtitle": {
+    "message": "My homelab is never \"done\". Every week I add a service, revisit an old decision or learn something new. This site documents the whole process, from having nothing to a system running 24/7 at home."
+  },
+  "home.start": {
+    "message": "Start reading"
+  },
+  "home.overview": {
+    "message": "Architecture overview"
+  },
+  "home.badge": {
+    "message": "Improving every day"
+  },
+  "home.hero.alt": {
+    "message": "Homelab illustration: a router, a mini PC and services connected to the cloud"
+  },
+  "home.why.alt": {
+    "message": "Illustration of a homelab under construction"
+  },
+  "home.why.title": {
+    "message": "A homelab that keeps growing"
+  },
+  "home.why.p1": {
+    "message": "It all started with a nearly 10-year-old laptop gathering dust in a corner. Instead of throwing it away, I installed Ubuntu, played with a few Docker containers, and that sparked the idea of exploring and building a homelab of my own."
+  },
+  "home.why.p2": {
+    "message": "Instead of keeping notes just for myself, I turned them into public documentation. Every chapter includes not only commands and config files but also the reasoning behind each decision, including the mistakes I had to fix."
+  },
+  "home.who.alt": {
+    "message": "Illustration of someone planning their homelab"
+  },
+  "home.who.title": {
+    "message": "Who is this for?"
+  },
+  "home.who.lead": {
+    "message": "If you are planning to build your own homelab, you can use this site as a reference, especially if you:"
+  },
+  "home.who.l1": {
+    "message": "Want to self-host services at home instead of renting cloud servers"
+  },
+  "home.who.l2": {
+    "message": "Are unsure what hardware to buy and where to start"
+  },
+  "home.who.l3": {
+    "message": "Want to expose services to the Internet without opening ports on your router"
+  },
+  "home.who.l4": {
+    "message": "Want a real environment to learn Linux, networking, virtualization and Kubernetes"
+  },
+  "home.who.note": {
+    "message": "This is how I did it for my home, not the only way. Pick the parts that fit your needs and your hardware."
+  },
+  "home.journey.title": {
+    "message": "The journey so far"
+  },
+  "home.journey.lead": {
+    "message": "Tasks are numbered in the order I actually did them. Read from 01 onwards to watch the homelab grow, and click a card to open its chapter."
+  },
+  "home.status.done": {
+    "message": "Done"
+  },
+  "home.status.doing": {
+    "message": "In progress"
+  },
+  "home.status.planned": {
+    "message": "Up next"
+  },
+  "home.pre.alt": {
+    "message": "Illustration of a terminal, a config file and a network diagram"
+  },
+  "home.pre.title": {
+    "message": "Before you start"
+  },
+  "home.pre.lead": {
+    "message": "This documentation does not teach IT from scratch. To follow along, you should already be comfortable with:"
+  },
+  "home.pre.linux.t": {
+    "message": "Linux command line"
+  },
+  "home.pre.linux.d": {
+    "message": "SSH into a machine, navigate directories, edit files with nano or vim, use systemctl."
+  },
+  "home.pre.net.t": {
+    "message": "Networking basics"
+  },
+  "home.pre.net.d": {
+    "message": "What IP, subnet (CIDR), gateway, DNS, ports and NAT are and what they are for."
+  },
+  "home.pre.code.t": {
+    "message": "Basic coding"
+  },
+  "home.pre.code.d": {
+    "message": "Read and edit config files (YAML, Caddyfile) and write simple bash scripts."
+  },
+  "home.pre.virt.t": {
+    "message": "Virtualization and containers"
+  },
+  "home.pre.virt.d": {
+    "message": "Know the difference between a VM, an LXC and a Docker container at a conceptual level."
+  },
+  "home.pre.note": {
+    "message": "Not confident in some of these? No worries. You can still read along to see the overall direction and learn the missing pieces as you build."
+  },
+  "home.cta.title": {
+    "message": "Start from the first chapter"
+  },
+  "home.cta.lead": {
+    "message": "Read in order to see the homelab grow one decision at a time."
+  },
+  "home.cta.button": {
+    "message": "Chapter 1: The starting point"
+  },
+  "home.why.p1b": {
+    "message": "Over time the homelab grew: a MikroTik router to segment the network, a ThinkCentre M710q mini PC running Proxmox, internal DNS, a reverse proxy, Cloudflare Tunnel, PostgreSQL and K3s. The to-do list is still long: better backups, a UPS, then automation with OpenTofu and Argo CD."
+  },
+  "home.host.laptop": {
+    "message": "Old laptop"
+  },
+  "home.host.network": {
+    "message": "Network"
+  },
+  "home.task.start.t": {
+    "message": "Old laptop: Ubuntu, Docker, Immich"
+  },
+  "home.task.start.d": {
+    "message": "Revived a nearly 10-year-old laptop for Immich photos and a daily service."
+  },
+  "home.task.network.t": {
+    "message": "Network segmentation with MikroTik"
+  },
+  "home.task.network.d": {
+    "message": "VNPT modem in bridge mode, MikroTik handles PPPoE, DHCP, VLANs and firewall."
+  },
+  "home.task.proxmox.t": {
+    "message": "ThinkCentre M710q + Proxmox"
+  },
+  "home.task.proxmox.d": {
+    "message": "A wired mini PC running 24/7, split into LXCs and VMs."
+  },
+  "home.task.dns.t": {
+    "message": "Internal DNS"
+  },
+  "home.task.dns.d": {
+    "message": "Type pve.home.lab instead of remembering IPs and ports."
+  },
+  "home.task.caddy.t": {
+    "message": "Caddy reverse proxy"
+  },
+  "home.task.caddy.d": {
+    "message": "A single entry point for every service."
+  },
+  "home.task.tunnel.t": {
+    "message": "Cloudflare Tunnel"
+  },
+  "home.task.tunnel.d": {
+    "message": "Expose services to the Internet without opening ports."
+  },
+  "home.task.postgres.t": {
+    "message": "PostgreSQL"
+  },
+  "home.task.postgres.d": {
+    "message": "A shared database with one DB and role per app."
+  },
+  "home.task.k3s.t": {
+    "message": "K3s on the old laptop"
+  },
+  "home.task.k3s.d": {
+    "message": "A lightweight Kubernetes cluster to learn and test workloads."
+  },
+  "home.task.backup.t": {
+    "message": "Backup & UPS"
+  },
+  "home.task.backup.d": {
+    "message": "Two backup layers for PostgreSQL and a UPS to survive sudden power loss."
+  },
+  "home.task.opentofu.t": {
+    "message": "Infrastructure as code with OpenTofu"
+  },
+  "home.task.opentofu.d": {
+    "message": "Declare VMs, LXCs and DNS in code instead of clicking around."
+  },
+  "home.task.argocd.t": {
+    "message": "GitOps with Argo CD"
+  },
+  "home.task.argocd.d": {
+    "message": "Deploy apps to K3s automatically from Git."
+  },
+  "product.used": {
+    "message": "Used"
+  },
+  "product.new": {
+    "message": "New"
+  },
+  "product.planned": {
+    "message": "Planned"
+  },
+  "product.priceUnknown": {
+    "message": "Price coming soon"
+  },
+  "product.chapter": {
+    "message": "Read the chapter"
+  },
+  "product.table.device": {
+    "message": "Device"
+  },
+  "product.table.role": {
+    "message": "Role"
+  },
+  "product.table.condition": {
+    "message": "Condition"
+  },
+  "product.table.price": {
+    "message": "Price"
+  },
+  "product.table.total": {
+    "message": "Total"
+  },
+  "product.table.missing": {
+    "message": "(excluding {count} devices without a price yet)"
+  }
+}

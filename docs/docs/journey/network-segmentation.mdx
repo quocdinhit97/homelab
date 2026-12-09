@@ -1,0 +1,684 @@
+---
+sidebar_position: 2
+title: 2. Tách mạng với MikroTik
+---
+
+import {Products, ProductInline} from '@site/src/components/ProductCard';
+
+# 2. Tách mạng với MikroTik
+
+Ở [chương 1](./starting-point.md), mình đã đặt ra ba mục tiêu: tách riêng mạng làm việc, IoT và gia đình; các mạng không nhìn thấy nhau; và chịu được tải giờ cao điểm. Chương này kể lại cách mình chọn thiết bị, thiết kế mạng và cấu hình từng con.
+
+## Tiêu chí chọn thiết bị
+
+Tìm hiểu trên Internet thì có rất nhiều giải pháp: từ bộ mesh Wi-Fi gia đình, router chơi game, cho tới firewall chuyên dụng như pfSense hay OPNsense chạy trên mini PC. Mình chọn hướng đi theo một tiêu chí rõ ràng:
+
+> **Đầu tư ít nhất nhưng mang lại hiệu quả cao nhất.**
+
+Từ tiêu chí đó, mình rút ra hai quyết định:
+
+1. **Tách vai trò router và phát Wi-Fi.** Một con router lo định tuyến, firewall, DHCP, DNS. Việc phát Wi-Fi giao cho các access point (AP) riêng. Mỗi thiết bị chỉ làm một việc nên không bị quá tải như router nhà mạng.
+2. **Mua hàng cũ đã qua sử dụng.** Thiết bị mạng doanh nghiệp đời trước bán lại trên Shopee với giá rất tốt mà vẫn dư sức cho nhu cầu gia đình.
+
+## Router: MikroTik hEX RB750Gr3
+
+Sau khi so sánh kỹ, mình thấy **MikroTik hEX RB750Gr3** là lựa chọn hợp lý nhất: giá rẻ mà có đủ mọi tính năng mình cần. Lúc tìm mua, mình thấy trên Shopee có hàng **2nd đã qua sử dụng** giá tốt hơn hẳn hàng mới. Mình mua với giá **850.000₫** và đến giờ vẫn thấy hoàn toàn xứng đáng.
+
+<ProductInline id="mikrotik-hex-rb750gr3" />
+
+**Những điểm mình thích ở con router này:**
+
+- **Cấu hình đủ mạnh cho gia đình:** CPU MediaTek MT7621A 2 nhân 4 luồng 880 MHz, RAM 256 MB, 5 cổng Gigabit. Theo số liệu của MikroTik, định tuyến với gói tin lớn đạt gần 1 Gbps, đủ để không còn là nút thắt cổ chai.
+- **RouterOS license level 4:** dùng được gần như toàn bộ tính năng của RouterOS: VLAN, firewall, PPPoE, DHCP, DNS, VPN (WireGuard, IPsec), QoS, script tự động.
+- **Mã hóa IPsec bằng phần cứng** (khoảng 470 Mbps), hữu ích nếu sau này muốn dựng VPN site-to-site.
+- **Tiêu thụ điện rất thấp** (tối đa khoảng 5 W), tản nhiệt thụ động, không quạt, chạy 24/7 im lặng.
+- **Nhỏ gọn**, nguồn vào dải rộng 8 đến 30 V và hỗ trợ passive PoE-in ở cổng 1.
+- **Có cổng USB và khe microSD** để lưu log, backup cấu hình.
+- **Cộng đồng lớn:** tài liệu, diễn đàn, video hướng dẫn rất nhiều, gặp lỗi gì cũng dễ tìm cách xử lý.
+
+:::info hEX không có Wi-Fi
+hEX là router thuần, không phát Wi-Fi. Đây lại đúng là điều mình muốn: phần Wi-Fi giao cho các AP riêng bên dưới.
+:::
+
+## Access point: hai con cho hai nhu cầu
+
+Mình cũng đi theo phương án mua cũ cho AP, và chia thành hai con với vai trò khác nhau.
+
+### ZTE E1600: Wi-Fi cho gia đình
+
+Con đầu tiên là **ZTE E1600 Wi-Fi 6**, hàng cũ trên Shopee, giá lúc đó chỉ **hơn 300.000₫**. Mình dùng nó làm Wi-Fi chính cho các thiết bị trong gia đình.
+
+<ProductInline id="zte-e1600" />
+
+**Vì sao mình chọn con này:**
+
+- **Wi-Fi 6**, hiệu năng và tốc độ rất tốt trong tầm giá.
+- Chịu tải khoảng **25 thiết bị cùng lúc** theo trải nghiệm thực tế của mình, dư cho điện thoại, TV, máy tính bảng của cả nhà.
+- **Hỗ trợ mesh:** sau này muốn phủ sóng rộng hơn, chỉ cần mua thêm một con tương tự là mesh được với nhau.
+
+### Aruba 325: Wi-Fi cho công việc và IoT
+
+AP thứ hai phục vụ công việc và thiết bị IoT. Mình chọn **Aruba 325** (IAP-325), hàng cũ trên Shopee giá khoảng **800.000₫**. Đây là AP doanh nghiệp, rẻ với mình nhưng có đúng những tính năng bảo mật mình cần.
+
+<ProductInline id="aruba-iap-325" />
+
+**Những tính năng mình cần ở con AP này:**
+
+- **Nhiều SSID, mỗi SSID gắn với một VLAN:** một AP phát cả mạng Work lẫn mạng IoT, nhưng lưu lượng của hai mạng tách biệt hoàn toàn khi về tới router.
+- **Bảo mật cấp doanh nghiệp:** hỗ trợ WPA2-Enterprise (802.1X), firewall theo vai trò (role-based), cách ly client.
+- **Wi-Fi 5 Wave 2, 4x4 MU-MIMO:** tối đa 1.733 Mbps ở 5 GHz và 600 Mbps ở 2.4 GHz.
+- **Chế độ Instant:** tự quản lý qua giao diện web, không cần mua controller riêng.
+
+:::warning Lưu ý khi mua Aruba 325 cũ
+- **Nguồn điện:** Aruba 325 chạy bằng **PoE** hoặc **adapter 12V DC** riêng. Cổng của hEX **không cấp PoE ra**, nên bạn cần mua thêm PoE injector chuẩn 802.3at hoặc adapter. Nếu chỉ dùng PoE 802.3af, AP sẽ chạy ở chế độ tiết kiệm: sóng 2.4 GHz giảm xuống 1x1, cổng Ethernet thứ hai và cổng USB bị tắt.
+- **AP-325 và IAP-325:** bản **IAP** (Instant) tự chạy độc lập. Bản **AP** được thiết kế để chạy với controller, cần chuyển sang Instant trước khi dùng một mình. Hỏi kỹ người bán trước khi mua.
+:::
+
+
+### Tổng chi phí
+
+| Thiết bị | Giá (hàng cũ) |
+|---|---|
+| MikroTik hEX RB750Gr3 | 850.000₫ |
+| ZTE E1600 | ~300.000₫ |
+| Aruba IAP-325 | ~800.000₫ |
+| PoE injector / adapter cho Aruba | TODO |
+| **Tổng** | **~1.950.000₫** (chưa tính nguồn cho Aruba) |
+
+Chưa tới 2 triệu đồng, ít hơn nhiều so với một bộ mesh Wi-Fi 6 mới, nhưng có đủ VLAN, firewall và Wi-Fi doanh nghiệp.
+
+## Thiết kế mạng
+
+```mermaid
+flowchart TB
+  NET@{ device: "internet", label: "<b>Internet</b>" }
+  VNPT@{ device: "vnpt", label: "<b>Modem VNPT</b><br/>Bridge mode" }
+  MT@{ device: "mikrotik:72", label: "<b>MikroTik hEX</b><br/>RB750Gr3" }
+  ARUBA@{ device: "ap-aruba", label: "<b>Aruba 325</b><br/>10.10.12.3" }
+
+  subgraph FAM["GIA ĐÌNH · 192.168.4.0/24"]
+    ZTE@{ device: "ap-zte", label: "<b>ZTE E1600</b><br/>192.168.4.3" }
+    PHONE@{ device: "phone", label: "<b>Điện thoại</b>" }
+    TV@{ device: "tv", label: "<b>TV</b>" }
+  end
+  subgraph WORK["WORK · 10.10.12.0/24 · untagged"]
+    LAP@{ device: "laptop", label: "<b>Laptop</b>" }
+  end
+  subgraph IOT["IoT · 192.168.10.0/24 · VLAN 10"]
+    CAM@{ device: "camera", label: "<b>Camera</b>" }
+    SW@{ device: "lightswitch", label: "<b>Công tắc</b>" }
+  end
+  subgraph LAB["HOMELAB · 10.10.50.0/24"]
+    PVE@{ device: "thinkcentre", label: "<b>Homelab</b><br/>chương 5" }
+  end
+
+  NET e1@<--> VNPT
+  VNPT e2@<-->|ether1 · PPPoE| MT
+  MT e3@---|ether2| ZTE
+  MT e4@---|ether3 · trunk| ARUBA
+  MT e5@---|ether4| PVE
+  ZTE -.- PHONE
+  ZTE -.- TV
+  ARUBA e6@-.-|SSID Work| LAP
+  ARUBA e7@-.-|SSID IoT| CAM
+  ARUBA e8@-.- SW
+
+  e1@{ animate: true }
+  e2@{ animate: true }
+  class e1,e2,e4 eWan
+  class e3 eFamily
+  class e5 eLab
+  class e6 eMain
+  class e7,e8 eIot
+  class FAM zFamily
+  class WORK zMain
+  class IOT zIot
+  class LAB zLab
+```
+
+| Cổng hEX | Nối tới | Mạng | Ghi chú |
+|---|---|---|---|
+| `ether1` | Modem VNPT | WAN | Quay PPPoE |
+| `ether2` | ZTE E1600 | Gia đình `192.168.4.0/24` | Untagged |
+| `ether3` | Aruba 325 | Work `10.10.12.0/24` + IoT `192.168.10.0/24` | Work untagged, IoT VLAN 10 |
+| `ether4` | ThinkCentre M710q | Homelab `10.10.50.0/24` | Untagged, xem [chương 5](./mini-pc-proxmox.mdx) |
+| `ether5` | Trống | | Dự phòng |
+
+:::tip Vì sao Work để untagged trên cổng Aruba?
+Aruba Instant nhận IP quản trị qua VLAN untagged của cổng uplink. Để Work untagged thì AP tự nhận IP trong mạng Work (mạng tin cậy nhất), không cần thêm một mạng quản trị riêng. Chỉ IoT cần gắn tag VLAN 10.
+:::
+
+### Chính sách firewall
+
+:::warning Hiện trạng: chưa áp dụng
+Các rule chặn giữa các mạng **chưa được bật**. Hiện tại mọi mạng (Gia đình, Work, IoT, Homelab) đều nhìn thấy và truy cập được lẫn nhau. Bảng dưới đây là thiết kế mục tiêu.
+:::
+
+**✅ Cho phép**
+
+```mermaid
+flowchart LR
+  M1@{ device: "laptop", label: "<b>Work</b>" }
+  L1@{ device: "proxmox", label: "<b>Homelab</b>" }
+  F1@{ device: "phone", label: "<b>Gia đình</b>" }
+  I1@{ device: "camera", label: "<b>IoT</b>" }
+  N1@{ device: "internet", label: "<b>Internet</b>" }
+  M1 a1@-->|quản trị| L1
+  M1 a6@-->|điều khiển| I1
+  M1 a7@--> F1
+  M1 a2@--> N1
+  L1 a3@--> N1
+  F1 a4@--> N1
+  I1 a5@--> N1
+  a1@{ animate: true }
+  a2@{ animate: true }
+  a3@{ animate: true }
+  a4@{ animate: true }
+  a5@{ animate: true }
+  a6@{ animate: true }
+  a7@{ animate: true }
+  class a1,a2,a6,a7 eMain
+  class a3 eLab
+  class a4 eFamily
+  class a5 eIot
+```
+
+**⛔ Chặn**
+
+```mermaid
+flowchart LR
+  I2@{ device: "camera", label: "<b>IoT</b>" }
+  F2@{ device: "phone", label: "<b>Gia đình</b>" }
+  M2@{ device: "laptop", label: "<b>Work</b>" }
+  L2@{ device: "proxmox", label: "<b>Homelab</b>" }
+  I2 d1@-.-x M2
+  I2 d2@-.-x L2
+  F2 d3@-.-x M2
+  F2 d4@-.-x L2
+  L2 d5@-.-x M2
+  class d1,d2,d3,d4,d5 eDeny
+```
+
+Nói ngắn gọn: **mạng nào cũng ra được Internet**, chỉ **Work được phép đi vào các mạng khác** để quản trị và điều khiển thiết bị, còn lại các mạng không nói chuyện được với nhau. Chiều ngược lại (IoT, gia đình, Homelab đi vào Work) đều bị chặn. Chi tiết ở [Firewall policy](../reference/firewall-policy.md).
+
+## Cấu hình MikroTik bằng WinBox
+
+:::warning Đọc trước khi làm
+Phần này mình viết lại theo đúng thiết kế ở trên, dùng **RouterOS v7** và **WinBox**. Mỗi bước ghi rõ menu cần bấm và giá trị cần điền. Ai quen dòng lệnh có thể mở mục **Lệnh terminal tương đương** ở cuối mỗi bước, dán vào **New Terminal** trong WinBox. Thay các giá trị trong `<...>` bằng thông tin của bạn.
+:::
+
+:::tip Mẹo khi dùng WinBox
+- Nút **+** (màu xanh) để thêm mới, **double-click** một dòng để sửa, **✓ / ✗** để bật / tắt.
+- Cửa sổ thêm mới luôn có **Apply** (lưu, giữ cửa sổ) và **OK** (lưu và đóng).
+- Trong các bảng dưới đây, cột **Tab** là tab bên trong cửa sổ đang mở.
+:::
+
+### Bước 1: Kết nối, reset sạch và cập nhật
+
+1. Tải **WinBox** tại [mikrotik.com/download](https://mikrotik.com/download), cắm laptop vào cổng `ether3` của hEX.
+2. Mở WinBox, chọn tab **Neighbors**, bấm vào dòng có **địa chỉ MAC** của hEX (lúc chưa có IP vẫn kết nối được qua MAC).
+3. Đăng nhập: **Login** `admin`, **Password** để trống (máy đời mới in mật khẩu trên tem dưới đáy).
+4. **Reset về trống:** vào **System > Reset Configuration**, tick **No Default Configuration**, bấm **Reset Configuration**. Máy khởi động lại, kết nối lại bằng MAC như bước 2.
+5. **Cập nhật RouterOS** (cần có Internet, có thể làm sau bước 3):
+   - **System > Packages > Check For Updates**, chọn **Channel** `stable`, bấm **Download&Install**.
+   - Sau khi máy khởi động lại: **System > RouterBOARD > Upgrade**, rồi **System > Reboot**.
+
+<details>
+<summary>Lệnh terminal tương đương</summary>
+
+```bash
+/system reset-configuration no-defaults=yes skip-backup=yes
+/system package update check-for-updates
+/system package update install
+/system routerboard upgrade
+/system reboot
+```
+
+</details>
+
+### Bước 2: Tài khoản, tên thiết bị và tên cổng
+
+1. **System > Identity**: điền `hex-core`, bấm **OK**.
+2. **System > Users**, tab **Users**, bấm **+**:
+
+| Trường | Giá trị |
+|---|---|
+| Name | `<ADMIN_USER>` |
+| Group | `full` |
+| Password / Confirm Password | `<ADMIN_PASSWORD>` |
+
+3. Đăng xuất, đăng nhập lại bằng user mới. Vào lại **System > Users**, chọn user `admin`, bấm **✗** để tắt.
+4. **Interfaces**, tab **Interface**, double-click từng cổng, sửa ô **Name**:
+
+| Cổng gốc | Name mới |
+|---|---|
+| `ether1` | `ether1-wan` |
+| `ether2` | `ether2-family` |
+| `ether3` | `ether3-aruba` |
+| `ether4` | `ether4-homelab` |
+
+<details>
+<summary>Lệnh terminal tương đương</summary>
+
+```bash
+/system identity set name=hex-core
+/user add name=<ADMIN_USER> group=full password=<ADMIN_PASSWORD>
+/user disable admin
+/interface ethernet
+set [find default-name=ether1] name=ether1-wan
+set [find default-name=ether2] name=ether2-family
+set [find default-name=ether3] name=ether3-aruba
+set [find default-name=ether4] name=ether4-homelab
+```
+
+</details>
+
+### Bước 3: Internet qua PPPoE
+
+Modem VNPT đã ở bridge mode nên MikroTik phải tự quay PPPoE. Tài khoản PPPoE bạn hỏi tổng đài VNPT (mật khẩu trên modem thường bị ẩn).
+
+**PPP**, tab **Interface**, bấm **+**, chọn **PPPoE Client**:
+
+| Tab | Trường | Giá trị |
+|---|---|---|
+| General | Name | `pppoe-vnpt` |
+| General | Interfaces | `ether1-wan` |
+| Dial Out | User | `<PPPOE_USER>` |
+| Dial Out | Password | `<PPPOE_PASSWORD>` |
+| Dial Out | Add Default Route | ✅ tick |
+| Dial Out | Use Peer DNS | ⬜ bỏ tick (mình tự đặt DNS ở bước 6) |
+
+Bấm **OK**. Kết nối thành công khi dòng `pppoe-vnpt` có chữ **R** (running) ở đầu, và ô **Status** ở cuối cửa sổ ghi `connected`.
+
+<details>
+<summary>Lệnh terminal tương đương</summary>
+
+```bash
+/interface pppoe-client add name=pppoe-vnpt interface=ether1-wan \
+    user=<PPPOE_USER> password=<PPPOE_PASSWORD> \
+    add-default-route=yes use-peer-dns=no disabled=no
+```
+
+</details>
+
+### Bước 4: VLAN cho IoT và địa chỉ IP từng mạng
+
+1. **Interfaces**, tab **VLAN**, bấm **+**:
+
+| Trường | Giá trị |
+|---|---|
+| Name | `vlan10-iot` |
+| VLAN ID | `10` |
+| Interface | `ether3-aruba` |
+
+2. **IP > Addresses**, bấm **+** bốn lần, mỗi lần một dòng:
+
+| Address | Interface | Comment |
+|---|---|---|
+| `192.168.4.1/24` | `ether2-family` | FAMILY |
+| `10.10.12.1/24` | `ether3-aruba` | WORK |
+| `192.168.10.1/24` | `vlan10-iot` | IOT |
+| `10.10.50.1/24` | `ether4-homelab` | HOMELAB |
+
+Ô **Network** để trống, WinBox tự điền khi bấm **OK**.
+
+<details>
+<summary>Lệnh terminal tương đương</summary>
+
+```bash
+/interface vlan add name=vlan10-iot interface=ether3-aruba vlan-id=10
+/ip address
+add address=192.168.4.1/24  interface=ether2-family  comment=FAMILY
+add address=10.10.12.1/24   interface=ether3-aruba   comment=WORK
+add address=192.168.10.1/24 interface=vlan10-iot     comment=IOT
+add address=10.10.50.1/24   interface=ether4-homelab comment=HOMELAB
+```
+
+</details>
+
+### Bước 5: DHCP cho từng mạng
+
+Cách nhanh nhất là dùng trình hướng dẫn **DHCP Setup**. Vào **IP > DHCP Server**, tab **DHCP**, bấm nút **DHCP Setup** rồi lần lượt điền theo bảng, làm 4 lần cho 4 mạng:
+
+| DHCP Server Interface | Address Space | Gateway | Addresses to Give Out | DNS Servers | Lease Time |
+|---|---|---|---|---|---|
+| `ether2-family` | `192.168.4.0/24` | `192.168.4.1` | `192.168.4.100-192.168.4.254` | `192.168.4.1` | `1d 00:00:00` |
+| `ether3-aruba` | `10.10.12.0/24` | `10.10.12.1` | `10.10.12.100-10.10.12.254` | `10.10.12.1` | `1d 00:00:00` |
+| `vlan10-iot` | `192.168.10.0/24` | `192.168.10.1` | `192.168.10.100-192.168.10.254` | `192.168.10.1` | `1d 00:00:00` |
+| `ether4-homelab` | `10.10.50.0/24` | `10.10.50.1` | `10.10.50.100-10.10.50.199` | `10.10.50.1` | `1d 00:00:00` |
+
+Mỗi màn hình của wizard, sửa giá trị cho đúng bảng rồi bấm **Next**. Ở màn hình **DNS Servers**, xóa các dòng có sẵn và chỉ để lại IP gateway của mạng đó.
+
+Pool chỉ cấp từ `.100` trở lên. Dải `.2` đến `.99` để dành cho thiết bị IP tĩnh: AP, server, các LXC trong homelab.
+
+<details>
+<summary>Lệnh terminal tương đương</summary>
+
+```bash
+/ip pool
+add name=pool-family  ranges=192.168.4.100-192.168.4.254
+add name=pool-work    ranges=10.10.12.100-10.10.12.254
+add name=pool-iot     ranges=192.168.10.100-192.168.10.254
+add name=pool-homelab ranges=10.10.50.100-10.10.50.199
+
+/ip dhcp-server
+add name=dhcp-family  interface=ether2-family  address-pool=pool-family  lease-time=1d disabled=no
+add name=dhcp-work    interface=ether3-aruba   address-pool=pool-work    lease-time=1d disabled=no
+add name=dhcp-iot     interface=vlan10-iot     address-pool=pool-iot     lease-time=1d disabled=no
+add name=dhcp-homelab interface=ether4-homelab address-pool=pool-homelab lease-time=1d disabled=no
+
+/ip dhcp-server network
+add address=192.168.4.0/24  gateway=192.168.4.1  dns-server=192.168.4.1
+add address=10.10.12.0/24   gateway=10.10.12.1   dns-server=10.10.12.1
+add address=192.168.10.0/24 gateway=192.168.10.1 dns-server=192.168.10.1
+add address=10.10.50.0/24   gateway=10.10.50.1   dns-server=10.10.50.1
+```
+
+</details>
+
+### Bước 6: DNS
+
+**IP > DNS**:
+
+| Trường | Giá trị |
+|---|---|
+| Servers | `1.1.1.1` và `8.8.8.8` (bấm mũi tên ▼ để thêm dòng) |
+| Allow Remote Requests | ✅ tick |
+
+Bấm **OK**. Từ giờ MikroTik làm DNS cache cho mọi mạng. DNS nội bộ (`pve.home.lab`, ...) nằm ở [chương 6](./internal-dns.md).
+
+<details>
+<summary>Lệnh terminal tương đương</summary>
+
+```bash
+/ip dns set servers=1.1.1.1,8.8.8.8 allow-remote-requests=yes
+```
+
+</details>
+
+### Bước 7: NAT và MSS clamp
+
+1. **IP > Firewall**, tab **NAT**, bấm **+**:
+
+| Tab | Trường | Giá trị |
+|---|---|---|
+| General | Chain | `srcnat` |
+| General | Out. Interface | `pppoe-vnpt` |
+| Action | Action | `masquerade` |
+| Comment (nút bên phải) | | `NAT ra Internet` |
+
+2. Tab **Mangle**, bấm **+**. Rule này tránh lỗi trang web tải dở dang khi chạy PPPoE:
+
+| Tab | Trường | Giá trị |
+|---|---|---|
+| General | Chain | `forward` |
+| General | Protocol | `6 (tcp)` |
+| General | Out. Interface | `pppoe-vnpt` |
+| Advanced | TCP Flags | tick `syn` |
+| Action | Action | `change MSS` |
+| Action | New MSS | `clamp to pmtu` |
+| Action | Passthrough | ✅ tick |
+
+<details>
+<summary>Lệnh terminal tương đương</summary>
+
+```bash
+/ip firewall nat add chain=srcnat out-interface=pppoe-vnpt action=masquerade comment="NAT ra Internet"
+/ip firewall mangle add chain=forward protocol=tcp tcp-flags=syn out-interface=pppoe-vnpt \
+    action=change-mss new-mss=clamp-to-pmtu passthrough=yes comment="MSS clamp PPPoE"
+```
+
+</details>
+
+### Bước 8: Interface list
+
+Gom cổng theo vùng để viết firewall gọn hơn.
+
+1. **Interfaces**, tab **Interface List**, bấm nút **Lists**, rồi **+** để tạo 6 list: `WAN`, `LAN`, `WORK`, `FAMILY`, `IOT`, `HOMELAB`.
+2. Đóng cửa sổ Lists, quay lại tab **Interface List**, bấm **+** để thêm từng thành viên:
+
+| List | Interface |
+|---|---|
+| `WAN` | `pppoe-vnpt` |
+| `LAN` | `ether2-family` |
+| `LAN` | `ether3-aruba` |
+| `LAN` | `vlan10-iot` |
+| `LAN` | `ether4-homelab` |
+| `FAMILY` | `ether2-family` |
+| `WORK` | `ether3-aruba` |
+| `IOT` | `vlan10-iot` |
+| `HOMELAB` | `ether4-homelab` |
+
+<details>
+<summary>Lệnh terminal tương đương</summary>
+
+```bash
+/interface list
+add name=WAN
+add name=LAN
+add name=WORK
+add name=FAMILY
+add name=IOT
+add name=HOMELAB
+
+/interface list member
+add list=WAN     interface=pppoe-vnpt
+add list=LAN     interface=ether2-family
+add list=LAN     interface=ether3-aruba
+add list=LAN     interface=vlan10-iot
+add list=LAN     interface=ether4-homelab
+add list=FAMILY  interface=ether2-family
+add list=WORK    interface=ether3-aruba
+add list=IOT     interface=vlan10-iot
+add list=HOMELAB interface=ether4-homelab
+```
+
+</details>
+
+### Bước 9: Firewall
+
+:::caution TODO
+Các rule trong bước này **chưa được áp dụng** trên router. Trước khi bật, xem danh sách [ngoại lệ cần mở](../reference/firewall-policy.md#ngoại-lệ-cần-mở-khi-bật-firewall) để không làm hỏng Caddy, Tailscale, cloudflared.
+:::
+
+**IP > Firewall**, tab **Filter Rules**. Bấm **+** cho từng rule theo **đúng thứ tự** trong bảng. Các trường nằm ở tab **General** (Chain, Protocol, Dst. Port, In./Out. Interface), **Advanced** (In./Out. Interface List), **Extra** hoặc **Advanced** (Connection State, Connection NAT State tùy phiên bản) và **Action**.
+
+| # | Chain | Điều kiện | Action | Comment |
+|---|---|---|---|---|
+| 1 | `input` | Connection State: `established`, `related`, `untracked` | `accept` | IN: established |
+| 2 | `input` | Connection State: `invalid` | `drop` | IN: drop invalid |
+| 3 | `input` | Protocol: `icmp` | `accept` | IN: ping |
+| 4 | `input` | In. Interface List: `WORK` | `accept` | IN: Work quản trị router |
+| 5 | `input` | Protocol: `udp`, Dst. Port: `53,67`, In. Interface List: `LAN` | `accept` | IN: DNS, DHCP |
+| 6 | `input` | Protocol: `tcp`, Dst. Port: `53`, In. Interface List: `LAN` | `accept` | IN: DNS TCP |
+| 7 | `input` | (không điều kiện) | `drop` | IN: chặn còn lại |
+| 8 | `forward` | Connection State: `established`, `related` | `fasttrack connection` | FW: fasttrack |
+| 9 | `forward` | Connection State: `established`, `related`, `untracked` | `accept` | FW: established |
+| 10 | `forward` | Connection State: `invalid` | `drop` | FW: drop invalid |
+| 11 | `forward` | In. Interface List: `WAN`, Connection NAT State: `!dstnat` (bấm ô `!` để đảo) | `drop` | FW: chặn WAN vào LAN |
+| 12 | `forward` | In. Interface List: `LAN`, Out. Interface List: `WAN` | `accept` | FW: mọi mạng ra Internet |
+| 13 | `forward` | In. Interface List: `WORK`, Out. Interface List: `LAN` | `accept` | FW: Work vào mọi mạng nội bộ |
+| 14 | `forward` | (không điều kiện) | `drop` | FW: chặn còn lại |
+
+:::danger Cẩn thận rule 7
+Thêm rule 7 (`input drop`) **sau cùng** trong nhóm input, và chỉ khi bạn đang kết nối WinBox từ mạng **Work** (`ether3`). Nếu đang kết nối từ cổng khác, bạn sẽ tự khóa mình ra ngoài. Nếu lỡ bị khóa, cắm lại vào `ether3` và kết nối bằng MAC.
+:::
+
+:::tip Đọc rule thế nào
+Rule được xét từ trên xuống, gặp rule khớp đầu tiên thì dừng. Thứ tự trong bảng chính là thứ tự trên màn hình; nếu thêm sai chỗ, **kéo thả** dòng để sắp xếp lại. Hai rule `drop` cuối mỗi chain là "mặc định chặn": muốn mở thêm (ví dụ IoT gọi một service trong Homelab), thêm rule `accept` **phía trên** rule drop cuối.
+:::
+
+Với 14 rule, dán lệnh dưới đây vào **New Terminal** sẽ nhanh và ít sai hơn nhiều so với bấm tay:
+
+<details>
+<summary>Lệnh terminal tương đương</summary>
+
+```bash
+/ip firewall filter
+# INPUT: traffic đi vào chính router
+add chain=input action=accept connection-state=established,related,untracked comment="IN: established"
+add chain=input action=drop   connection-state=invalid comment="IN: drop invalid"
+add chain=input action=accept protocol=icmp comment="IN: ping"
+add chain=input action=accept in-interface-list=WORK comment="IN: Work quản trị router"
+add chain=input action=accept in-interface-list=LAN protocol=udp dst-port=53,67 comment="IN: DNS, DHCP"
+add chain=input action=accept in-interface-list=LAN protocol=tcp dst-port=53 comment="IN: DNS TCP"
+add chain=input action=drop   comment="IN: chặn còn lại"
+
+# FORWARD: traffic đi xuyên qua router
+add chain=forward action=fasttrack-connection connection-state=established,related hw-offload=yes comment="FW: fasttrack"
+add chain=forward action=accept connection-state=established,related,untracked comment="FW: established"
+add chain=forward action=drop   connection-state=invalid comment="FW: drop invalid"
+add chain=forward action=drop   in-interface-list=WAN connection-nat-state=!dstnat comment="FW: chặn WAN vào LAN"
+add chain=forward action=accept in-interface-list=LAN out-interface-list=WAN comment="FW: mọi mạng ra Internet"
+add chain=forward action=accept in-interface-list=WORK out-interface-list=LAN comment="FW: Work vào mọi mạng nội bộ"
+add chain=forward action=drop   comment="FW: chặn còn lại"
+```
+
+</details>
+
+### Bước 10: Khóa quyền quản trị
+
+1. **IP > Services**: chọn lần lượt `telnet`, `ftp`, `www`, `api`, `api-ssl`, bấm **✗** để tắt. Double-click `winbox` và `ssh`, ô **Available From** điền `10.10.12.0/24`.
+2. **Tools > MAC Server**:
+   - Nút **MAC Telnet Server**: **Allowed Interface List** chọn `WORK`.
+   - Nút **MAC WinBox Server**: **Allowed Interface List** chọn `WORK`.
+3. **IP > Neighbors**, nút **Discovery Settings**: **Interface List** chọn `WORK`.
+
+Từ giờ chỉ máy trong mạng Work mới thấy và đăng nhập được vào router.
+
+<details>
+<summary>Lệnh terminal tương đương</summary>
+
+```bash
+/ip service
+set telnet disabled=yes
+set ftp    disabled=yes
+set www    disabled=yes
+set api    disabled=yes
+set api-ssl disabled=yes
+set winbox address=10.10.12.0/24
+set ssh    address=10.10.12.0/24
+
+/tool mac-server set allowed-interface-list=WORK
+/tool mac-server mac-winbox set allowed-interface-list=WORK
+/ip neighbor discovery-settings set discover-interface-list=WORK
+```
+
+</details>
+
+### Bước 11: IP cố định cho AP và backup
+
+1. Sau khi cấu hình xong 2 AP (phần bên dưới), vào **IP > DHCP Server**, tab **Leases**. Chọn dòng của ZTE, bấm **Make Static**; double-click dòng đó, sửa **Address** thành `192.168.4.3`. Làm tương tự với Aruba, địa chỉ `10.10.12.3`.
+2. **Backup:** vào **Files**, bấm **Backup**, đặt tên `hex-core-backup`. Kéo file từ cửa sổ Files ra desktop để lưu về máy. Nên xuất thêm file cấu hình dạng text bằng lệnh `/export file=hex-core-config` trong **New Terminal**.
+
+<details>
+<summary>Lệnh terminal tương đương</summary>
+
+```bash
+/ip dhcp-server lease
+add address=192.168.4.3 mac-address=<MAC_ZTE>   server=dhcp-family comment="ZTE E1600"
+add address=10.10.12.3  mac-address=<MAC_ARUBA> server=dhcp-work   comment="Aruba 325"
+
+/export file=hex-core-config
+/system backup save name=hex-core-backup
+```
+
+</details>
+
+:::caution TODO
+Ảnh chụp màn hình WinBox cho từng bước.
+:::
+
+## Cấu hình ZTE E1600 làm AP
+
+Với mạng gia đình, MikroTik đã lo DHCP và firewall, nên ZTE chỉ cần **phát Wi-Fi**, không định tuyến.
+
+1. Reset ZTE về mặc định, cắm máy tính vào cổng LAN của ZTE, vào trang quản trị theo địa chỉ in trên tem dưới đáy máy.
+2. Đổi mật khẩu quản trị.
+3. Chuyển chế độ hoạt động sang **Access Point / Bridge** nếu firmware có tùy chọn này. Nếu không có:
+   - Đặt IP LAN của ZTE là `192.168.4.3/24`, gateway `192.168.4.1`.
+   - **Tắt DHCP server** trên ZTE.
+   - Cắm dây từ `ether2` của MikroTik vào **cổng LAN** của ZTE, không phải cổng WAN.
+4. Đặt tên Wi-Fi (SSID) và mật khẩu cho gia đình, chọn **WPA2/WPA3-Personal**.
+5. Kiểm tra: điện thoại kết nối Wi-Fi phải nhận IP dạng `192.168.4.x`, gateway `192.168.4.1`.
+
+:::caution TODO
+Ảnh chụp giao diện ZTE E1600 và tên chính xác của từng menu.
+:::
+
+## Cấu hình Aruba 325 (Instant)
+
+1. **Cấp nguồn** qua PoE injector 802.3at (hoặc adapter 12V), cắm cổng `ENET0` của Aruba vào `ether3` của MikroTik.
+2. **Truy cập lần đầu:** AP sẽ nhận IP trong mạng Work qua DHCP. Xem IP trong MikroTik (**IP > DHCP Server > Leases**), rồi mở `https://<IP_ARUBA>:4343`. Nếu AP chưa có cấu hình, nó cũng phát SSID `SetMeUp-xx:xx:xx`, kết nối vào đó rồi mở trình duyệt.
+3. **Đăng nhập** bằng tài khoản mặc định (thường là `admin` / `admin`, một số firmware dùng serial number làm mật khẩu) và **đổi mật khẩu ngay**.
+4. Đặt **IP tĩnh** cho AP là `10.10.12.3`, hoặc dùng static lease ở bước 11 phía trên.
+5. Tạo **SSID Work** (**Networks > New**):
+   - Security: **WPA2-Personal** (hoặc WPA3 nếu firmware hỗ trợ).
+   - VLAN: **Default / Native** (Work đang untagged).
+   - Băng tần: 2.4 GHz và 5 GHz.
+6. Tạo **SSID IoT**:
+   - Security: **WPA2-Personal**, vì nhiều thiết bị IoT chưa hỗ trợ WPA3.
+   - VLAN: **Static, VLAN ID 10**.
+   - Băng tần: **chỉ 2.4 GHz**, vì camera và công tắc Wi-Fi hầu hết chỉ dùng 2.4 GHz.
+   - Bật **chặn client nói chuyện với nhau** (Deny inter user bridging / client isolation, vị trí menu tùy phiên bản firmware).
+7. Xóa SSID mặc định nếu có, cập nhật firmware Instant lên bản mới nhất hỗ trợ dòng 325.
+
+:::caution TODO
+Phiên bản firmware Instant đang dùng và ảnh chụp các màn hình cấu hình.
+:::
+
+## Kiểm tra lại
+
+| Kiểm tra | Cách làm | Kết quả mong đợi |
+|---|---|---|
+| Nhận đúng IP | Kết nối từng SSID, xem IP của thiết bị | Gia đình `192.168.4.x`, Work `10.10.12.x`, IoT `192.168.10.x` |
+| Ra Internet | Mở một trang web từ mỗi mạng | Đều vào được |
+| IoT bị chặn | Từ máy trong mạng IoT, `ping 10.10.12.1` và ping laptop Work | Ping laptop thất bại |
+| Gia đình bị chặn | Từ điện thoại gia đình, truy cập IP laptop Work | Không truy cập được |
+| Work vào Homelab | Từ laptop Work, `ping 10.10.50.1` | Thành công |
+| Work điều khiển IoT | Từ laptop Work, mở app hoặc ping camera trong mạng IoT | Thành công |
+| Không vào được WinBox từ mạng khác | Mở WinBox từ mạng gia đình | Không thấy router |
+
+Theo dõi traffic thực tế trong **IP > Firewall > Filter Rules** (cột Bytes/Packets) để biết rule nào đang hoạt động.
+
+## Kết quả
+
+Sau khi cấu hình xong, tình hình Internet trong nhà ổn định hẳn, mọi thứ hoạt động trơn tru:
+
+- **Hết lag giờ cao điểm.** Buổi tối cả nhà cùng dùng mạng nhưng không còn cảnh rớt giữa chừng như trước.
+- **Wi-Fi gia đình nhanh và ổn định.** TV, điện thoại kết nối vào Wi-Fi 6 của ZTE E1600 cho tốc độ tốt và giữ kết nối ổn định.
+- **IoT đã có mạng riêng.** Camera, công tắc Wi-Fi chạy trong mạng IoT, không còn nằm chung với laptop làm việc.
+- **Quản lý tập trung từ mạng Work.** Từ Wi-Fi Work, mình vẫn nhìn thấy và điều khiển được mọi thiết bị trong nhà, trong khi chiều ngược lại bị firewall chặn.
+
+```mermaid
+flowchart TB
+  subgraph WORK["WORK"]
+    LAP@{ device: "laptop", label: "<b>Laptop</b><br/>quản lý" }
+  end
+  subgraph FAM["GIA ĐÌNH · Wi-Fi 6"]
+    TV@{ device: "tv", label: "<b>TV</b>" }
+    PHONE@{ device: "phone", label: "<b>Điện thoại</b>" }
+  end
+  subgraph IOT["IoT"]
+    CAM@{ device: "camera", label: "<b>Camera</b>" }
+    SW@{ device: "lightswitch", label: "<b>Công tắc</b>" }
+  end
+  LAP e1@--> TV
+  LAP e2@--> CAM
+  LAP e3@--> SW
+  e1@{ animate: true }
+  e2@{ animate: true }
+  e3@{ animate: true }
+  class e1,e2,e3 eMain
+  class WORK zMain
+  class FAM zFamily
+  class IOT zIot
+```
+
+Từ mạng Work, mình xem và điều khiển được mọi thiết bị. Chiều ngược lại, camera hay TV không thể đi vào mạng Work.
+
+Mạng đã ổn định và được phân vùng. Bước tiếp theo, mình bắt đầu tận dụng chiếc laptop cũ để tự host các dịch vụ cá nhân: [3. Tái sử dụng laptop cũ](./old-laptop.mdx).
+
+## Thiết bị trong chương này
+
+<Products ids={['mikrotik-hex-rb750gr3', 'zte-e1600', 'aruba-iap-325']} hideChapterLink />

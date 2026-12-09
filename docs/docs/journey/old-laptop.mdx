@@ -1,0 +1,579 @@
+---
+sidebar_position: 3
+title: 3. Tái sử dụng laptop cũ
+---
+
+# 3. Tái sử dụng laptop cũ
+
+Mạng đã ổn định ở [chương 2](./network-segmentation.mdx). Giờ là lúc trả lời câu hỏi: chạy các dịch vụ cá nhân ở đâu? Thay vì mua máy mới ngay, mình bắt đầu từ thứ đang có sẵn trong nhà: một chiếc laptop cũ.
+
+## Nhu cầu
+
+Mình có ba nhu cầu cụ thể:
+
+1. **Lưu ảnh các chuyến đi chơi bằng [Immich](https://immich.app).** Immich là ứng dụng quản lý ảnh tự host, giao diện giống Google Photos, có app điện thoại tự động sao lưu ảnh.
+2. **Một service chạy hằng ngày lúc 9 giờ sáng**, ví dụ kiểm tra giá sản phẩm.
+3. **Deploy một số dự án nhỏ cá nhân** để chạy thử, chạy thật.
+
+Cả ba đều không cần máy mạnh, nhưng cần một máy **chạy liên tục**, không phải laptop mình dùng làm việc hằng ngày.
+
+## Phần cứng có sẵn
+
+| Thành phần | Thông số |
+|---|---|
+| **Máy** | Dell Inspiron 15 5559 |
+| **CPU** | Intel Core i5 |
+| **RAM** | 16 GB |
+| **Ổ trong máy** | SSD 256 GB: cài hệ điều hành và Docker |
+| **Ổ dư** | SSD 256 GB gắn qua **cổng USB** bằng cáp chuyển SATA sang USB: dành riêng lưu ảnh Immich |
+
+Cấu hình này dư sức cho Immich và vài service nhỏ. Có sẵn thiết bị, có sẵn nhu cầu, nên mình quyết định biến nó thành **laptop homelab** đầu tiên.
+
+```mermaid
+flowchart TB
+  AP@{ device: "ap-aruba", label: "<b>Wi-Fi Work</b><br/>Aruba 325" }
+
+  subgraph LAPTOP["Dell 5559 · Ubuntu Server 24.04 · 10.10.12.50"]
+    DK@{ device: "docker:64", label: "<b>Docker Engine</b><br/>+ Compose" }
+    TIMER@{ device: "timer", label: "<b>systemd timer</b><br/>9:00 mỗi ngày" }
+
+    subgraph IMMICH["Immich · :2283"]
+      IS@{ device: "immich", label: "<b>immich-server</b>" }
+      ML@{ device: "ml", label: "<b>machine-learning</b>" }
+      PG@{ device: "postgresql", label: "<b>database</b>" }
+      RD@{ device: "redis", label: "<b>redis</b>" }
+    end
+
+    PRICE@{ device: "docker", label: "<b>price-checker</b><br/>chạy xong thì thoát" }
+    PROJ@{ device: "docker", label: "<b>Dự án cá nhân</b><br/>:8080, :8081..." }
+    SSD1@{ device: "disk", label: "<b>SSD trong máy</b><br/>OS · Docker · DB" }
+  end
+
+  SSD2@{ device: "usb-disk", label: "<b>SSD qua USB</b><br/>ảnh Immich" }
+
+  AP e0@-.-|Wi-Fi| DK
+  DK e1@--> IMMICH
+  DK e2@--> PROJ
+  TIMER e3@-->|docker compose run| PRICE
+  PG e4@-.-> SSD1
+  IS e5@==>|USB 3.0 · thư viện ảnh| SSD2
+
+  e1@{ animate: true }
+  e2@{ animate: true }
+  e3@{ animate: true }
+  e5@{ animate: true }
+  class e0 eMain
+  class e1,e2,e3 eMain
+  class e4 eDb
+  class e5 eBackup
+  class LAPTOP zMain
+  class IMMICH zMain
+```
+
+## Vì sao chọn Ubuntu thay cho Windows
+
+Bước đầu tiên là **xóa Windows và cài Ubuntu**. Lý do:
+
+- **Nhẹ hơn nhiều.** Bản Ubuntu Server không có giao diện đồ họa, khởi động xong chỉ tốn vài trăm MB RAM. Phần còn lại của 16 GB dành hết cho service.
+- **Docker chạy "chính chủ".** Docker sinh ra trên Linux nên chạy trực tiếp, không cần lớp ảo hóa trung gian như Docker Desktop trên Windows.
+- **LTS hỗ trợ 5 năm.** Bản 24.04 LTS được cập nhật bảo mật đến 2029, cài xong là dùng lâu dài.
+- **Không tự khởi động lại.** Không có chuyện máy tự update rồi restart giữa đêm làm dừng service.
+- **Miễn phí, cộng đồng lớn.** Gần như mọi hướng dẫn self-host trên Internet đều viết cho Ubuntu/Debian.
+- **Quản lý từ xa bằng SSH.** Gập màn hình lại, đặt máy vào góc, mọi thao tác đều làm từ laptop làm việc.
+- **Hỗ trợ phần cứng tốt.** Laptop Dell đời này nhận driver Wi-Fi, card mạng, quản lý pin gần như đầy đủ ngay khi cài.
+
+## Bước 1: Cài Ubuntu Server
+
+### Chuẩn bị
+
+1. Tải **Ubuntu Server 24.04 LTS** tại [ubuntu.com/download/server](https://ubuntu.com/download/server).
+2. Ghi file ISO ra USB (từ 4 GB trở lên) bằng [Rufus](https://rufus.ie) hoặc [balenaEtcher](https://etcher.balena.io).
+3. **Sao lưu dữ liệu** còn cần trên laptop, vì bước cài đặt sẽ xóa sạch Windows.
+4. Cắm laptop vào mạng bằng **dây LAN** trong lúc cài cho chắc chắn. Wi-Fi sẽ cấu hình sau.
+
+### Vào BIOS và boot từ USB
+
+1. Bật máy, nhấn **F2** để vào BIOS.
+2. Kiểm tra **SATA Operation** đang ở chế độ **AHCI**. Nếu đang là **RAID On**, trình cài Ubuntu có thể không nhìn thấy ổ cứng.
+3. Lưu, khởi động lại, nhấn **F12** để mở menu boot một lần, chọn USB.
+
+### Các màn hình cài đặt
+
+| Màn hình | Lựa chọn |
+|---|---|
+| Language / Keyboard | English, bàn phím English (US) |
+| Type of installation | **Ubuntu Server** (không chọn bản minimized) |
+| Network | Nhận IP qua dây LAN, giữ mặc định |
+| Storage | **Use an entire disk**, chọn ổ **256 GB trong máy**, giữ **Set up this disk as an LVM group** |
+| Profile | Tên máy `homelab-master`, user và mật khẩu của bạn |
+| SSH | ✅ **Install OpenSSH server** |
+| Featured snaps | **Không chọn gì**, đặc biệt **không chọn `docker`** (bản snap gây nhiều lỗi về quyền và đường dẫn, mình sẽ cài Docker chính thức ở bước 3) |
+
+:::warning Chỉ chọn đúng ổ trong máy
+Nếu ổ SSD thứ hai đang cắm sẵn, ở màn hình **Storage** hãy chọn đúng ổ cài hệ điều hành. Chọn nhầm là mất dữ liệu trên ổ còn lại.
+:::
+
+### Sau khi cài xong
+
+Đăng nhập, cập nhật hệ thống và đặt múi giờ (quan trọng cho service chạy lúc 9 giờ sáng):
+
+```bash
+sudo apt update && sudo apt full-upgrade -y
+sudo timedatectl set-timezone Asia/Ho_Chi_Minh
+timedatectl   # kiểm tra: Time zone: Asia/Ho_Chi_Minh
+```
+
+Trình cài Ubuntu Server mặc định **chỉ dùng một phần ổ** cho LVM. Mở rộng ra toàn bộ ổ:
+
+```bash
+sudo lvextend -l +100%FREE -r /dev/ubuntu-vg/ubuntu-lv
+df -h /    # dung lượng / phải gần bằng cả ổ
+```
+
+## Bước 2: Biến laptop thành server chạy 24/7
+
+Laptop được thiết kế để tự ngủ khi gập màn hình. Với server, mình phải tắt hết những thứ đó.
+
+### Không ngủ khi gập màn hình
+
+```bash
+sudo nano /etc/systemd/logind.conf
+```
+
+Bỏ dấu `#` và sửa các dòng sau:
+
+```ini title="/etc/systemd/logind.conf"
+HandleLidSwitch=ignore
+HandleLidSwitchExternalPower=ignore
+HandleLidSwitchDocked=ignore
+```
+
+```bash
+sudo systemctl restart systemd-logind
+```
+
+### Tắt hẳn chế độ sleep
+
+```bash
+sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+```
+
+### Kết nối Wi-Fi Work
+
+Laptop đặt ở góc phòng, dùng Wi-Fi Work của Aruba thay vì dây. Ubuntu Server cấu hình mạng bằng **netplan**:
+
+```bash
+sudo apt install -y wpasupplicant   # thường đã có sẵn
+ls /sys/class/net          # tìm tên card Wi-Fi, thường dạng wlp2s0
+sudo nano /etc/netplan/50-cloud-init.yaml
+```
+
+```yaml title="/etc/netplan/50-cloud-init.yaml"
+network:
+  version: 2
+  wifis:
+    wlp2s0:                      # thay bằng tên card Wi-Fi của bạn
+      dhcp4: true
+      access-points:
+        "<SSID_WORK>":
+          password: "<WIFI_PASSWORD>"
+```
+
+```bash
+sudo chmod 600 /etc/netplan/50-cloud-init.yaml
+sudo netplan apply
+ip a show wlp2s0           # phải có IP dạng 10.10.12.x
+```
+
+Cuối cùng, vào MikroTik **IP > DHCP Server > Leases**, chọn laptop, **Make Static**, đổi địa chỉ thành `10.10.12.50`. Từ giờ laptop luôn có IP cố định, và mình SSH vào từ laptop làm việc:
+
+```bash
+ssh <user>@10.10.12.50
+```
+
+:::tip Pin laptop là một UPS miễn phí
+Mất điện ngắn, laptop vẫn chạy bằng pin, service không bị dừng đột ngột. Đổi lại, cắm sạc 24/7 lâu ngày có thể làm pin chai hoặc phồng. Nếu BIOS có tùy chọn giới hạn sạc (thường tên **Primary AC Use** hoặc tương tự), hãy bật lên, và thỉnh thoảng kiểm tra pin.
+:::
+
+## Bước 3: Cài Docker
+
+Cài Docker Engine từ **kho chính thức của Docker** (không dùng bản `docker.io` cũ trong kho Ubuntu, cũng không dùng snap).
+
+### 3.1 Gỡ các bản Docker cũ (nếu có)
+
+```bash
+for pkg in docker.io docker-doc docker-compose docker-compose-v2 podman-docker containerd runc; do
+  sudo apt-get remove -y $pkg
+done
+```
+
+### 3.2 Thêm kho apt của Docker
+
+```bash
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] \
+https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+  | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+sudo apt-get update
+```
+
+### 3.3 Cài Docker Engine và Compose plugin
+
+```bash
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+### 3.4 Chạy Docker không cần `sudo`
+
+```bash
+sudo usermod -aG docker $USER
+newgrp docker            # hoặc đăng xuất rồi đăng nhập lại
+```
+
+### 3.5 Kiểm tra
+
+```bash
+docker run --rm hello-world     # in ra "Hello from Docker!"
+docker compose version          # Docker Compose version v2.x
+systemctl is-enabled docker     # enabled: Docker tự chạy khi khởi động máy
+```
+
+### 3.6 Giới hạn dung lượng log
+
+Container chạy lâu ngày có thể sinh log rất lớn và làm đầy ổ. Giới hạn mỗi container tối đa 3 file × 10 MB:
+
+```json title="/etc/docker/daemon.json"
+{
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "10m", "max-file": "3" }
+}
+```
+
+```bash
+sudo systemctl restart docker
+```
+
+## Bước 4: Chuẩn bị ổ SSD lưu ảnh
+
+Ảnh là dữ liệu quan trọng nhất, nên mình để trên một ổ riêng, tách khỏi ổ hệ điều hành. Ổ SSD dư được gắn vào laptop qua **cổng USB** bằng **cáp chuyển SATA sang USB**.
+
+:::tip Để ổ USB chạy ổn định
+- Cắm vào **cổng USB 3.0** (lõi màu xanh), tốc độ nhanh hơn nhiều so với USB 2.0.
+- Chọn cáp chuyển hỗ trợ **UASP**, ổn định và nhanh hơn với SSD.
+- Cố định cáp và ổ, tránh bị lỏng hoặc vướng khi đụng vào laptop.
+- Tắt chế độ tự ngắt nguồn USB khi rảnh (autosuspend) để ổ không bị "ngủ" rồi rớt kết nối:
+
+```bash
+sudo nano /etc/default/grub
+# thêm usbcore.autosuspend=-1 vào dòng GRUB_CMDLINE_LINUX_DEFAULT, ví dụ:
+# GRUB_CMDLINE_LINUX_DEFAULT="usbcore.autosuspend=-1"
+sudo update-grub
+sudo reboot
+cat /sys/module/usbcore/parameters/autosuspend   # kết quả: -1
+```
+:::
+
+```bash
+lsblk -o NAME,SIZE,MODEL,MOUNTPOINT     # tìm ổ 256 GB chưa có mountpoint, ví dụ sdb
+```
+
+:::danger Kiểm tra kỹ tên ổ
+Các lệnh dưới đây **xóa sạch** ổ được chọn. Chắc chắn `sdb` là ổ dư, không phải ổ đang cài Ubuntu.
+:::
+
+```bash
+# Tạo phân vùng và định dạng ext4
+sudo parted /dev/sdb --script mklabel gpt mkpart photos ext4 0% 100%
+sudo mkfs.ext4 -L photos /dev/sdb1
+
+# Tạo thư mục mount
+sudo mkdir -p /mnt/photos
+
+# Lấy UUID của phân vùng
+sudo blkid /dev/sdb1
+```
+
+Thêm vào `/etc/fstab` để tự mount mỗi lần khởi động (dùng UUID, không dùng `sdb1` vì tên này có thể đổi):
+
+```ini title="/etc/fstab"
+UUID=<UUID_O_ANH>  /mnt/photos  ext4  defaults,nofail  0  2
+```
+
+```bash
+sudo systemctl daemon-reload
+sudo mount -a
+df -h /mnt/photos
+sudo mkdir -p /mnt/photos/immich
+sudo chown -R $USER:$USER /mnt/photos/immich
+```
+
+:::warning Khi ổ USB bị rớt
+Tùy chọn `nofail` giúp máy vẫn khởi động được nếu ổ ảnh có vấn đề. Nhưng khi ổ USB bị rút hoặc rớt kết nối, `/mnt/photos` chỉ còn là một thư mục rỗng trên ổ hệ điều hành. Immich có sẵn cơ chế tự bảo vệ cho trường hợp này, xem phần [Khi ổ ảnh không sẵn sàng](#khi-ổ-ảnh-không-sẵn-sàng) bên dưới.
+:::
+
+## Bước 5: Cài Immich
+
+Immich được cài bằng Docker Compose theo [hướng dẫn chính thức](https://immich.app/docs/install/docker-compose).
+
+```bash
+mkdir -p ~/apps/immich && cd ~/apps/immich
+
+wget -O docker-compose.yml https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
+wget -O .env https://github.com/immich-app/immich/releases/latest/download/example.env
+```
+
+Sửa file `.env`:
+
+```ini title="~/apps/immich/.env"
+# Ảnh và video: đặt trên ổ SSD riêng
+UPLOAD_LOCATION=/mnt/photos/immich/library
+
+# Database: để trên ổ hệ điều hành (SSD trong máy)
+DB_DATA_LOCATION=./postgres
+
+TZ=Asia/Ho_Chi_Minh
+IMMICH_VERSION=release
+
+# Đổi mật khẩu database (chỉ dùng chữ và số)
+DB_PASSWORD=<DB_PASSWORD>
+```
+
+Khởi động:
+
+```bash
+docker compose up -d
+docker compose ps        # các container immich_server, immich_machine_learning, redis, database đều "running"
+```
+
+Mở trình duyệt từ laptop làm việc: `http://10.10.12.50:2283`, tạo tài khoản admin đầu tiên. Cài app **Immich** trên điện thoại, nhập cùng địa chỉ server, bật **sao lưu tự động**.
+
+```mermaid
+flowchart LR
+  subgraph WIFI["Wi-Fi Work · 10.10.12.0/24"]
+    PHONE@{ device: "phone", label: "<b>App Immich</b><br/>điện thoại" }
+    LAP@{ device: "laptop", label: "<b>Trình duyệt</b><br/>laptop làm việc" }
+  end
+  subgraph SRV["Laptop homelab · 10.10.12.50"]
+    IMM@{ device: "immich", label: "<b>Immich</b><br/>:2283" }
+  end
+  SSD2@{ device: "usb-disk", label: "<b>/mnt/photos</b><br/>SSD qua USB" }
+  PHONE e1@-->|tự sao lưu ảnh| IMM
+  LAP e2@-->|xem, quản lý ảnh| IMM
+  IMM e3@==>|ghi ảnh gốc| SSD2
+  e1@{ animate: true }
+  e2@{ animate: true }
+  e3@{ animate: true }
+  class e1,e2 eMain
+  class e3 eBackup
+  class WIFI zMain
+  class SRV zMain
+```
+
+:::note Điện thoại phải ở mạng Work
+Firewall ở chương 2 chỉ cho mạng Work đi vào các mạng khác. Điện thoại cần kết nối Wi-Fi Work thì mới sao lưu ảnh lên Immich được. Còn khi ở ngoài đường thì sao? Đó chính là câu hỏi của chương sau.
+:::
+
+### Khi ổ ảnh không sẵn sàng
+
+Immich chạy hoàn toàn trong Docker. Các container trong `docker-compose.yml` chính thức đã đặt `restart: always`, nên khi laptop khởi động lại, Docker tự bật Immich lên mà không cần cấu hình thêm gì.
+
+Với ổ ảnh gắn qua USB, rủi ro lớn nhất là Immich chạy trong lúc ổ chưa được mount. Từ bản v1.115, Immich tự kiểm tra việc này ([System Integrity](https://docs.immich.app/administration/system-integrity)): trong mỗi thư mục con của thư mục upload có một file đánh dấu `.immich`. Khi khởi động, nếu không tìm thấy các file này (ví dụ ổ chưa mount nên thư mục trống), Immich báo lỗi `Failed to read .../.immich` và **không chạy**, thay vì ghi ảnh vào nhầm chỗ. Đừng tắt cơ chế này bằng biến `IMMICH_IGNORE_MOUNT_CHECK_ERRORS`.
+
+```mermaid
+flowchart LR
+  BOOT(["Máy khởi động"])
+  DOCKER@{ device: "docker", label: "<b>Docker</b><br/>tự bật Immich" }
+  CHECK{"Ổ ảnh<br/>đã mount?"}
+  OK@{ device: "immich", label: "<b>Immich chạy</b><br/>bình thường" }
+  ERR(["⛔ Immich dừng<br/>không ghi ảnh"])
+  FIX(["Kiểm tra ổ USB<br/>rồi restart"])
+  BOOT --> DOCKER --> CHECK
+  CHECK e1@-->|có| OK
+  CHECK e2@-->|không| ERR
+  ERR e3@--> FIX
+  FIX e4@-.->|thử lại| DOCKER
+  e1@{ animate: true }
+  class e1 eLab
+  class e2,e3 eDeny
+  class e4 eWan
+  class BOOT,FIX nWan
+  class CHECK nMain
+  class ERR nIot
+```
+
+Vì vậy khi Immich không lên sau khi khởi động lại máy, hãy kiểm tra ổ trước:
+
+```bash
+df -h /mnt/photos                         # ổ phải đang được mount
+ls -la /mnt/photos/immich/library         # phải thấy các thư mục của Immich
+docker compose -f ~/apps/immich/docker-compose.yml logs immich-server | tail -n 50
+```
+
+Sau khi ổ đã mount lại bình thường, khởi động lại Immich:
+
+```bash
+sudo mount -a
+cd ~/apps/immich && docker compose restart
+```
+
+:::tip Thói quen an toàn
+Trước khi rút ổ USB hoặc di chuyển laptop, dừng Immich trước rồi mới tháo ổ:
+
+```bash
+cd ~/apps/immich && docker compose stop
+sudo umount /mnt/photos
+```
+:::
+
+## Bước 6: Service chạy lúc 9 giờ sáng mỗi ngày
+
+Service kiểm tra giá là một script chạy xong thì thoát, nên không cần container chạy liên tục. Mình đóng gói nó thành Docker image, rồi dùng **systemd timer** gọi đúng 9:00 mỗi ngày.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant T as ⏰ systemd timer
+  participant D as 🐳 Docker
+  participant C as 📦 price-checker
+  T->>D: 09:00 · docker compose run --rm
+  D->>C: tạo container
+  C->>C: kiểm tra giá, gửi thông báo
+  C-->>D: xong, thoát
+  D-->>T: xóa container
+  Note over T,C: Máy tắt lúc 9:00 thì chạy bù khi bật lại (Persistent=true)
+```
+
+```yaml title="~/apps/price-checker/compose.yml"
+services:
+  price-checker:
+    build: .                 # Dockerfile của dự án
+    env_file: .env           # token, cấu hình gửi thông báo...
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+```
+
+```ini title="/etc/systemd/system/price-checker.service"
+[Unit]
+Description=Daily price checker
+Requires=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/<user>/apps/price-checker
+ExecStart=/usr/bin/docker compose run --rm price-checker
+```
+
+```ini title="/etc/systemd/system/price-checker.timer"
+[Unit]
+Description=Chạy price-checker lúc 9:00 mỗi ngày
+
+[Timer]
+OnCalendar=*-*-* 09:00:00
+# Máy tắt lúc 9:00 thì chạy bù ngay khi bật lại
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now price-checker.timer
+systemctl list-timers price-checker.timer     # xem lần chạy tiếp theo
+journalctl -u price-checker.service           # xem log các lần chạy
+```
+
+:::tip Vì sao dùng systemd timer thay cho cron?
+Timer có `Persistent=true` để chạy bù khi máy bị tắt đúng giờ hẹn, log nằm chung trong `journalctl`, và chạy thử bất cứ lúc nào bằng `sudo systemctl start price-checker.service`.
+:::
+
+:::caution TODO
+Mô tả cụ thể service kiểm tra giá: kiểm tra giá gì, gửi kết quả qua đâu (Telegram, email...).
+:::
+
+## Bước 7: Deploy các dự án cá nhân
+
+Mỗi dự án là một thư mục riêng trong `~/apps`, có file `compose.yml` riêng:
+
+```text
+~/apps/
+├── immich/
+├── price-checker/
+└── <du-an-ca-nhan>/
+    ├── compose.yml
+    └── .env
+```
+
+```yaml title="~/apps/<du-an-ca-nhan>/compose.yml"
+services:
+  app:
+    image: <image-cua-ban>:latest
+    restart: unless-stopped        # tự chạy lại khi máy khởi động hoặc app bị crash
+    ports:
+      - "8080:8080"
+    env_file: .env
+```
+
+```bash
+cd ~/apps/<du-an-ca-nhan>
+docker compose up -d
+docker compose logs -f
+```
+
+Mỗi dự án dùng một port khác nhau (`8080`, `8081`, ...). Từ laptop làm việc truy cập bằng `http://10.10.12.50:<port>`.
+
+:::caution TODO
+Danh sách các dự án cá nhân đang chạy.
+:::
+
+## Kết quả và vấn đề tiếp theo
+
+Laptop cũ đã thành một server nhỏ chạy 24/7:
+
+- **Immich** lưu toàn bộ ảnh các chuyến đi trên ổ SSD riêng, điện thoại tự sao lưu khi về nhà.
+- **Price checker** chạy đều đặn lúc 9 giờ sáng mỗi ngày.
+- **Các dự án cá nhân** chạy trong Docker, tự khởi động lại khi máy reboot.
+
+Nhưng tất cả chỉ dùng được **khi đang ở nhà, trong mạng Work**. Ra ngoài đường muốn xem lại ảnh trên Immich, hay mở một dự án cá nhân cho bạn bè dùng thử thì làm sao? Mở port trên router thì không an toàn, mà mạng nhà lại không có IP tĩnh.
+
+```mermaid
+flowchart LR
+  OUT@{ device: "phone", label: "<b>Điện thoại</b><br/>ở ngoài đường" }
+  NET@{ device: "internet", label: "<b>Internet</b>" }
+  subgraph HOME["Mạng nhà"]
+    MT@{ device: "mikrotik", label: "<b>MikroTik</b><br/>không mở port<br/>IP động" }
+    SRV@{ device: "laptop", label: "<b>Laptop homelab</b><br/>Immich · Projects" }
+  end
+  OUT e1@--> NET
+  NET e2@-.-x|bị chặn| MT
+  MT -.- SRV
+  e1@{ animate: true }
+  class e1 eWan
+  class e2 eDeny
+  class HOME zMain
+```
+
+Câu trả lời nằm ở chương tiếp theo: [4. Cloudflare Tunnel](./cloudflare-tunnel.md).
+
+## Laptop hiện đang chạy gì
+
+Sau các chương tiếp theo, laptop gánh thêm vài vai trò. Trạng thái hiện tại:
+
+| Thành phần | Vai trò | Đọc thêm |
+|---|---|---|
+| **Docker: Immich** | Lưu ảnh, có PostgreSQL riêng chạy trong Docker, đã public qua Cloudflare Tunnel | Bước 5 ở trên |
+| **Docker: price-checker** | Chạy lúc 9:00 mỗi ngày bằng systemd timer | Bước 6 ở trên |
+| **K3s** | Node **master** của cluster, sau này sẽ chuyển thành worker | [Chương 10](./k3s-roadmap.md) |
+| **cloudflared** | Một trong hai connector của cùng một tunnel | [Chương 4](./cloudflare-tunnel.md) |
+| **Tailscale** | Tên máy trong tailnet `homelab-master` (`100.95.176.16`) | [Chương 11](./tailscale.md) |
+
+:::danger Immich chưa có backup
+Ảnh gốc chỉ nằm trên một ổ SSD qua USB, database của Immich nằm trên ổ trong máy. Cả hai **chưa có bản sao lưu nào**. Hỏng một ổ là mất dữ liệu. Xem [chương 9](./backup-resilience.md).
+:::
