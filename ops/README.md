@@ -44,9 +44,9 @@ ops/
 
 ### Thứ tự triển khai tiếp theo trong cluster
 
-1. Argo CD (bước 3 ở trên).
-2. MetalLB, pool `10.10.50.200+`.
-3. Traefik + cert-manager cho `*.apps.quocdinh.dev`.
+1. Argo CD (bước 3 ở trên). ✅
+2. Tắt `servicelb`, `traefik` đi kèm K3s, rồi MetalLB (pool `.200-.220`) và Traefik (VIP `.200`) qua Argo CD. ✅ Xem chương 13 trong `docs/`.
+3. cert-manager, public `*.apps` qua Cloudflare.
 4. SOPS hoặc Sealed Secrets.
 5. Deploy `nginx-demo` chạy trọn từ Internet tới Pod.
 

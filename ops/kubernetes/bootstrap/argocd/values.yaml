@@ -15,3 +15,9 @@ configs:
 # Chưa dùng SSO qua Dex. Sau này nối Keycloak bằng OIDC trực tiếp.
 dex:
   enabled: false
+
+server:
+  # Giao diện Argo CD qua Traefik: http://argocd.home.lab (Caddy lo HTTPS phía trước)
+  ingress:
+    enabled: true
+    ingressClassName: traefik

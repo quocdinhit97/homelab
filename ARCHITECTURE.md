@@ -48,7 +48,8 @@ Internet ─ VNPT modem (bridge) ─ PPPoE ─ MikroTik hEX RB750Gr3
 | `.40` | Tailscale | LXC | subnet router |
 | `.50` | Keycloak | LXC | chưa cấu hình, `:8080` |
 | `.111` | cloudflared | LXC | connector thứ 2 của cùng tunnel |
-| `.200+` | MetalLB pool | dự trữ | 🚧 |
+| `.200` | Traefik (MetalLB VIP) | K3s | Ingress cho `*.apps.home.lab`, `argocd.home.lab` |
+| `.201-.220` | MetalLB pool | dự trữ | |
 
 Thứ tự boot: PostgreSQL → Caddy → cloudflared → Tailscale → Keycloak → K3s VM.
 
@@ -73,13 +74,15 @@ Thứ tự boot: PostgreSQL → Caddy → cloudflared → Tailscale → Keycloak
 
 - Master: VM `10.10.50.30` (`--node-ip`/`--tls-san` 10.10.50.30 và `k3s.home.lab`). Worker: Dell `dell-worker`. Cài tay, chưa có workload.
 - `k3s.home.lab` cần record DNS riêng → `.30` (không qua Caddy). kubeconfig lấy từ `/etc/rancher/k3s/k3s.yaml`, đổi server sang `10.10.50.30`, không commit.
-- Argo CD: bootstrap 1 lần bằng Helm với `ops/kubernetes/bootstrap/argocd/values.yaml`, sau đó Application `argocd` tự quản lý. Lệnh ở `ops/README.md`.
+- Node: `k3s-master` (VM .30), `homelab-master` (Dell worker, chưa đổi tên). K3s tắt `servicelb` và `traefik` đi kèm (`/etc/rancher/k3s/config.yaml`).
+- Argo CD đang chạy (Helm bootstrap, Application `argocd` tự quản lý). Platform qua Argo CD: MetalLB (L2, pool .200-.220, chỉ quảng bá trên k3s-master), Traefik (VIP .200, IngressClass mặc định).
+- Luồng: `*.apps.home.lab`, `argocd.home.lab` → Caddy (tls internal) → Traefik .200 → app. Public `*.apps.quocdinh.dev` chưa làm (Universal SSL không bao wildcard 2 cấp).
 - Immich ở lại Docker trên Dell, chỉ chuyển vào K3s khi có storage dùng chung (NAS/NFS).
 
 ## Kế hoạch
 
 1. Static lease cho Dell, record `k3s.home.lab`.
-2. Trong cluster theo thứ tự: Argo CD → MetalLB (`.200+`) → Traefik + cert-manager (`*.apps.quocdinh.dev`) → SOPS/Sealed Secrets → nginx-demo chạy trọn luồng.
+2. Trong cluster: public app qua tunnel (chọn cách đặt tên), cert-manager, SOPS/Sealed Secrets.
 3. Backup Immich: Restic hoặc Kopia (ảnh + DB dump), 3-2-1: NAS/ổ ngoài + cloud (vd. Backblaze B2), test restore. Backup job Proxmox.
 4. Phần cứng: ổ backup → NVMe 1 TB cho ThinkCentre → UPS + NUT → dây LAN cho Dell (`ether5`). Chi tiết ở trang Đánh giá phần cứng.
 5. Proxmox bằng OpenTofu (`bpg/proxmox`) + Ansible. Ban đầu chạy tay, sau đó plan khi mở PR, apply khi merge qua GitHub Actions self-hosted runner trong HOMELAB.

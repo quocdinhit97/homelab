@@ -1,0 +1,25 @@
+# Values cho Helm chart traefik (https://traefik.github.io/charts).
+
+service:
+  type: LoadBalancer
+  annotations:
+    # Xin đúng IP này từ MetalLB, để Caddy luôn trỏ về một địa chỉ cố định
+    metallb.io/loadBalancerIPs: 10.10.50.200
+
+ingressClass:
+  enabled: true
+  isDefaultClass: true
+  name: traefik
+
+providers:
+  kubernetesIngress:
+    # Ghi IP 10.10.50.200 vào cột ADDRESS của mọi Ingress
+    publishedService:
+      enabled: true
+
+ports:
+  web:
+    # Tin header X-Forwarded-* do Caddy gửi tới (biết request gốc là HTTPS, IP thật của client)
+    forwardedHeaders:
+      trustedIPs:
+      - 10.10.50.20/32

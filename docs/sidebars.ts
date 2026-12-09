@@ -20,6 +20,7 @@ const sidebars: SidebarsConfig = {
         'journey/k3s-roadmap',
         'journey/tailscale',
         'journey/infrastructure-as-code',
+        'journey/metallb-traefik',
       ],
     },
   ],

@@ -36,7 +36,8 @@ Dải `.2` đến `.99` của mỗi mạng dành cho IP tĩnh.
 | `10.10.50.40` | Tailscale (subnet router) | LXC | ✅ |
 | `10.10.50.50` | Keycloak | LXC | 🚧 Chưa cấu hình |
 | `10.10.50.111` | cloudflared | LXC | ✅ |
-| `10.10.50.200+` | MetalLB pool | Reserved | 🚧 |
+| `10.10.50.200` | Traefik (VIP của K3s) | MetalLB | ✅ |
+| `10.10.50.201` đến `.220` | MetalLB pool còn trống | Reserved | |
 
 Infrastructure service dùng static IP hoặc DHCP reservation.
 

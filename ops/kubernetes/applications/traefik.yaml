@@ -1,0 +1,35 @@
+# Traefik: cửa vào HTTP của cluster, nhận IP cố định 10.10.50.200 từ MetalLB.
+# Thay cho Traefik đi kèm K3s (đã tắt bằng `disable: [traefik]` trong config K3s).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: traefik
+  namespace: argocd
+
+spec:
+  project: homelab
+
+  sources:
+  - repoURL: https://traefik.github.io/charts
+    chart: traefik
+    targetRevision: 43.1.0   # kiểm tra bằng `helm search repo traefik/traefik`
+    helm:
+      releaseName: traefik
+      valueFiles:
+      - $values/ops/kubernetes/platform/traefik/values.yaml
+  - repoURL: https://github.com/quocdinhit97/homelab.git
+    targetRevision: main
+    ref: values
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true

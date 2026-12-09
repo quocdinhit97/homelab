@@ -1,0 +1,35 @@
+# Dải IP và cách quảng bá của MetalLB.
+# Wave -1: chạy sau metallb. Nếu CRD chưa có, bỏ qua dry-run và thử lại.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: metallb-config
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+
+spec:
+  project: homelab
+
+  source:
+    repoURL: https://github.com/quocdinhit97/homelab.git
+    targetRevision: main
+    path: ops/kubernetes/platform/metallb
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: metallb-system
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

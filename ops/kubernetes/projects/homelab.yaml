@@ -12,6 +12,8 @@ spec:
   sourceRepos:
   - https://github.com/quocdinhit97/homelab.git
   - https://argoproj.github.io/argo-helm   # chart argo-cd
+  - https://metallb.github.io/metallb      # chart metallb
+  - https://traefik.github.io/charts       # chart traefik
 
   destinations:
   - namespace: '*'

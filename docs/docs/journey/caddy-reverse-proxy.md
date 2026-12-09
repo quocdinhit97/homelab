@@ -91,6 +91,12 @@ zte.home.lab {
         }
     }
 }
+
+# Ứng dụng trong K3s, đi qua Traefik (xem chương 13)
+*.apps.home.lab, argocd.home.lab {
+    tls internal
+    reverse_proxy 10.10.50.200:80
+}
 ```
 
 :::info Vì sao Keycloak cần `header_up`
