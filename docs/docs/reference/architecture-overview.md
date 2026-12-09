@@ -20,7 +20,7 @@ flowchart TB
 
   subgraph MAIN["WORK / MAIN · 10.10.12.0/24"]
     ARUBA@{ device: "ap-aruba", label: "<b>Aruba 325</b><br/>10.10.12.3" }
-    LAP@{ device: "laptop", label: "<b>Dell 5559</b><br/>K3s master<br/>10.10.12.50" }
+    LAP@{ device: "laptop", label: "<b>Dell 5559</b><br/>K3s worker" }
   end
 
   subgraph IOT["IoT · 192.168.10.0/24"]

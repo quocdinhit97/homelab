@@ -28,6 +28,7 @@ const sidebars: SidebarsConfig = {
     'reference/firewall-policy',
     'reference/dns-records',
     'reference/bill-of-materials',
+    'reference/hardware-review',
   ],
 };
 

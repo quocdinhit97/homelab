@@ -43,7 +43,7 @@ MagicDNS: bật, suffix `taila131e8.ts.net`.
 | Máy | IP Tailscale | Vai trò |
 |---|---|---|
 | `dinh-phungq` | `100.90.33.73` | Máy Windows cá nhân |
-| `homelab-master` | `100.95.176.16` | Dell 5559, K3s master |
+| `homelab-master` | `100.95.176.16` | Dell 5559 (K3s worker, tên tailnet giữ tên cũ) |
 | `tailscale` | `100.64.143.26` | LXC `10.10.50.40` trên Proxmox, subnet router |
 
 **Subnet route** được quảng bá: `10.10.12.0/24` (WORK) và `10.10.50.0/24` (HOMELAB).

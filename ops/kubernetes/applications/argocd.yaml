@@ -1,0 +1,34 @@
+# Argo CD tự quản lý chính nó.
+# Phiên bản chart phải giống phiên bản dùng lúc bootstrap (xem ops/README.md).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: argocd
+  namespace: argocd
+
+spec:
+  project: homelab
+
+  sources:
+  - repoURL: https://argoproj.github.io/argo-helm
+    chart: argo-cd
+    targetRevision: 10.0.1   # TODO: kiểm tra bằng `helm search repo argo/argo-cd` trước khi bootstrap
+    helm:
+      releaseName: argocd
+      valueFiles:
+      - $values/ops/kubernetes/bootstrap/argocd/values.yaml
+  - repoURL: https://github.com/quocdinhit97/homelab.git
+    targetRevision: main
+    ref: values
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+
+  syncPolicy:
+    automated:
+      prune: false     # không để Argo CD tự xóa thành phần của chính nó
+      selfHeal: true
+    syncOptions:
+    - ServerSideApply=true   # CRD của Argo CD lớn, cần server-side apply

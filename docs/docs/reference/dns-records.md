@@ -15,6 +15,7 @@ Mọi tên `*.home.lab` đều trỏ về **Caddy `10.10.50.20`**. Caddy dựa v
 | `aruba.home.lab` | `10.10.50.20` | Aruba Instant `https://10.10.12.3:4343` |
 | `zte.home.lab` | `10.10.50.20` | ZTE E1600 `https://192.168.4.3` |
 | `postgres.home.lab` | `10.10.50.20` | Không có, xem cảnh báo bên dưới |
+| `k3s.home.lab` | Cần `10.10.50.30` | Không qua Caddy, API server `6443`. 🚧 TODO tạo record riêng |
 
 :::warning `postgres.home.lab` qua Caddy không dùng được cho `5432`
 Caddy chỉ proxy HTTP/HTTPS, không chuyển tiếp TCP `5432`. Nếu `postgres.home.lab` cũng trỏ về Caddy thì client database sẽ không kết nối được. Nên tạo riêng một record `postgres.home.lab → 10.10.50.25`, record cụ thể được ưu tiên hơn wildcard.

@@ -28,13 +28,13 @@ Internet ─ VNPT modem (bridge) ─ PPPoE ─ MikroTik hEX RB750Gr3
 - Gateway mỗi mạng là `.1`, DHCP pool `.100+` (Homelab `.100` đến `.199`), IP tĩnh `.2` đến `.99`.
 - Firewall giữa các mạng: **CHƯA BẬT**. Hiện mọi mạng thông nhau. Không port-forward từ WAN.
 - Thiết kế mục tiêu (🚧): chỉ Work được vào mạng khác và quản trị router; HOMELAB→WORK, IoT→*, Gia đình→* bị chặn.
-- Khi bật phải mở ngoại lệ: Caddy→2 AP, Tailscale LXC→Work, cloudflared LXC→Immich, K3s VM↔Dell.
+- Khi bật phải mở ngoại lệ: Caddy→2 AP, Tailscale LXC→Work, cloudflared LXC→Immich, K3s master↔Dell (6443/tcp, 8472/udp, 10250/tcp).
 
 ## Máy
 
 | Máy | IP | Chạy gì |
 |---|---|---|
-| Dell Inspiron 5559 (i5, 16 GB, Ubuntu 24.04, Wi-Fi Work) | `10.10.12.50`, tailnet `homelab-master` | K3s **master**, Docker (Immich + Postgres riêng, ảnh trên SSD USB `/mnt/photos`; price-checker qua systemd timer 9:00), Tailscale, cloudflared |
+| Dell Inspiron 5559 (i5, 16 GB, Ubuntu 24.04, Wi-Fi Work) | IP động (cần static lease, dự kiến `10.10.12.50`), tailnet `homelab-master` | K3s **worker** (`dell-worker`), Docker (Immich + Postgres riêng, ảnh trên SSD USB `/mnt/photos`; price-checker qua systemd timer 9:00), Tailscale, cloudflared |
 | ThinkCentre M710q (Xeon E3-1225?, 32 GB, NVMe 256 + SSD 128), Proxmox VE | `10.10.50.10:8006` | Các LXC/VM bên dưới |
 | PC Windows cá nhân | tailnet `dinh-phungq` | Tailscale, quản trị từ xa |
 
@@ -44,7 +44,7 @@ Internet ─ VNPT modem (bridge) ─ PPPoE ─ MikroTik hEX RB750Gr3
 |---|---|---|---|
 | `.20` | Caddy | LXC | chạy, reverse proxy duy nhất |
 | `.25` | PostgreSQL | LXC | chạy, chưa có data |
-| `.30` | K3s | VM | trống, sẽ thành master |
+| `.30` | K3s master (`k3s.home.lab`) | VM | k3s server, chưa có workload |
 | `.40` | Tailscale | LXC | subnet router |
 | `.50` | Keycloak | LXC | chưa cấu hình, `:8080` |
 | `.111` | cloudflared | LXC | connector thứ 2 của cùng tunnel |
@@ -69,14 +69,22 @@ Thứ tự boot: PostgreSQL → Caddy → cloudflared → Tailscale → Keycloak
 - Immich: ảnh trên SSD USB + DB trong Docker, **chưa có backup**. Rủi ro lớn nhất.
 - Proxmox: chưa có backup job. NAS và UPS (+ NUT) chưa mua.
 
+## K3s
+
+- Master: VM `10.10.50.30` (`--node-ip`/`--tls-san` 10.10.50.30 và `k3s.home.lab`). Worker: Dell `dell-worker`. Cài tay, chưa có workload.
+- `k3s.home.lab` cần record DNS riêng → `.30` (không qua Caddy). kubeconfig lấy từ `/etc/rancher/k3s/k3s.yaml`, đổi server sang `10.10.50.30`, không commit.
+- Argo CD: bootstrap 1 lần bằng Helm với `ops/kubernetes/bootstrap/argocd/values.yaml`, sau đó Application `argocd` tự quản lý. Lệnh ở `ops/README.md`.
+- Immich ở lại Docker trên Dell, chỉ chuyển vào K3s khi có storage dùng chung (NAS/NFS).
+
 ## Kế hoạch
 
-1. Backup Immich (ảnh + DB), backup job Proxmox, test restore.
-2. Bật firewall tách mạng kèm các ngoại lệ ở trên.
-3. Chuẩn hóa service public, bỏ service test, tắt connector cloudflared trên Dell.
-4. K3s: VM `.30` làm master, Dell thành worker (cần ngoại lệ nếu đã bật firewall). Traefik/Gateway API, MetalLB, `*.apps.quocdinh.dev`.
-5. Cài lại Argo CD (bản cũ trên Dell sẽ xóa), trỏ vào `ops/`, OpenTofu cho VM/LXC/DNS.
-6. Cấu hình Keycloak (SSO), mua UPS.
+1. Static lease cho Dell, record `k3s.home.lab`.
+2. Trong cluster theo thứ tự: Argo CD → MetalLB (`.200+`) → Traefik + cert-manager (`*.apps.quocdinh.dev`) → SOPS/Sealed Secrets → nginx-demo chạy trọn luồng.
+3. Backup Immich: Restic hoặc Kopia (ảnh + DB dump), 3-2-1: NAS/ổ ngoài + cloud (vd. Backblaze B2), test restore. Backup job Proxmox.
+4. Phần cứng: ổ backup → NVMe 1 TB cho ThinkCentre → UPS + NUT → dây LAN cho Dell (`ether5`). Chi tiết ở trang Đánh giá phần cứng.
+5. Proxmox bằng OpenTofu (`bpg/proxmox`) + Ansible. Ban đầu chạy tay, sau đó plan khi mở PR, apply khi merge qua GitHub Actions self-hosted runner trong HOMELAB.
+6. Bật firewall tách mạng kèm các ngoại lệ ở trên.
+7. Chuẩn hóa service public, tắt connector cloudflared trên Dell. Cấu hình Keycloak (SSO).
 
 ## Câu hỏi còn mở
 

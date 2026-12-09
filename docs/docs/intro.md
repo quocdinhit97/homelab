@@ -28,7 +28,7 @@ flowchart TB
   end
 
   subgraph WORK["WORK · 10.10.12.0/24"]
-    LAP@{ device: "laptop", label: "<b>Dell 5559</b><br/>Ubuntu · K3s master" }
+    LAP@{ device: "laptop", label: "<b>Dell 5559</b><br/>Ubuntu · K3s worker" }
   end
 
   subgraph IOT["IoT · 192.168.10.0/24"]
@@ -74,7 +74,7 @@ Toàn bộ "bộ não" của mạng nằm ở con **MikroTik**. Lý do chọn th
 | **ZTE E1600** | Access point Wi-Fi 6 cho gia đình | `ether2` |
 | **Aruba 325** | Access point phát 2 SSID: Work và IoT | `ether3`, Work untagged + IoT VLAN 10 |
 | **ThinkCentre M710q** | Máy homelab chính, chạy Proxmox | `ether4`, cắm dây |
-| **Dell Inspiron 5559** | Laptop homelab đầu tiên, K3s master | Wi-Fi Work qua Aruba, `10.10.12.50` |
+| **Dell Inspiron 5559** | Laptop homelab đầu tiên, K3s worker | Wi-Fi Work qua Aruba, IP động (dự kiến cố định `10.10.12.50`) |
 | **Máy tính cá nhân** | Quản trị homelab từ xa qua Tailscale | Bất kỳ đâu có Internet |
 
 Hai AP dùng IP tĩnh do MikroTik cấp cố định: ZTE `192.168.4.3`, Aruba `10.10.12.3`.
@@ -102,11 +102,11 @@ Hai AP dùng IP tĩnh do MikroTik cấp cố định: ZTE `192.168.4.3`, Aruba `
 
 ```mermaid
 flowchart LR
-  subgraph OLD["Dell 5559 · Ubuntu · Wi-Fi Work · 10.10.12.50"]
+  subgraph OLD["Dell 5559 · Ubuntu · Wi-Fi Work"]
     direction TB
     UB@{ device: "ubuntu:64", label: "<b>Ubuntu</b>" }
     DK@{ device: "docker", label: "<b>Docker</b><br/>Immich · price-checker" }
-    K3@{ device: "k3s", label: "<b>K3s</b><br/>master" }
+    K3@{ device: "k3s", label: "<b>K3s</b><br/>worker" }
     CFD2@{ device: "cloudflared", label: "<b>cloudflared</b>" }
     TS2@{ device: "tailscale", label: "<b>Tailscale</b>" }
     UB --> DK
@@ -132,13 +132,13 @@ flowchart LR
 |---|---|---|
 | **Giai đoạn** | Homelab đầu tiên | Homelab chính, mua sau |
 | **Hệ điều hành** | Ubuntu Server 24.04 | Proxmox VE |
-| **Kết nối** | Wi-Fi Work (`10.10.12.50`) | Dây LAN vào MikroTik (`10.10.50.10`) |
-| **Đang chạy** | K3s master, Docker (Immich, price-checker), Tailscale, cloudflared | 5 LXC và 1 VM (chi tiết bên dưới) |
+| **Kết nối** | Wi-Fi Work (IP động, TODO static lease) | Dây LAN vào MikroTik (`10.10.50.10`) |
+| **Đang chạy** | K3s worker (`dell-worker`), Docker (Immich, price-checker), Tailscale, cloudflared | 5 LXC và 1 VM (chi tiết bên dưới) |
 | **Điểm yếu** | Phụ thuộc Wi-Fi, pin, chế độ sleep | Chưa có UPS |
 
 ### Dell Inspiron 5559
 
-Đây là nơi mình bắt đầu: một chiếc **Dell Inspiron 15 5559** (Core i5, 16 GB RAM) không còn dùng, cài **Ubuntu Server**, chạy **Docker** cho Immich (kèm PostgreSQL riêng của Immich), service kiểm tra giá hằng ngày và các dự án cá nhân, cộng thêm một ổ SSD 256 GB gắn qua USB để lưu ảnh. Sau đó laptop còn chạy **K3s** (đang là master) để học Kubernetes, một connector **cloudflared** để public service ra Internet và **Tailscale** (tên máy trong tailnet: `homelab-master`). Chi tiết ở [chương 3](./journey/old-laptop.mdx).
+Đây là nơi mình bắt đầu: một chiếc **Dell Inspiron 15 5559** (Core i5, 16 GB RAM) không còn dùng, cài **Ubuntu Server**, chạy **Docker** cho Immich (kèm PostgreSQL riêng của Immich), service kiểm tra giá hằng ngày và các dự án cá nhân, cộng thêm một ổ SSD 256 GB gắn qua USB để lưu ảnh. Sau đó laptop còn chạy **K3s** (trước là master, nay là worker `dell-worker`) để học Kubernetes, một connector **cloudflared** để public service ra Internet và **Tailscale** (tên máy trong tailnet: `homelab-master`). Chi tiết ở [chương 3](./journey/old-laptop.mdx).
 
 ### ThinkCentre M710q
 
@@ -174,7 +174,7 @@ flowchart LR
     CADDY@{ device: "caddy", label: "<b>Caddy</b><br/>LXC · .20" }
     UI@{ device: "proxmox", label: "<b>Proxmox UI</b><br/>:8006" }
     KC@{ device: "keycloak", label: "<b>Keycloak</b><br/>LXC · .50" }
-    VM1@{ device: "k3s", label: "<b>K3s VM</b><br/>.30 · chưa cài" }
+    VM1@{ device: "k3s", label: "<b>K3s master</b><br/>VM · .30" }
     PG@{ device: "postgresql", label: "<b>PostgreSQL</b><br/>LXC · .25" }
   end
   CF e1@-->|Tunnel| CFD
@@ -203,7 +203,7 @@ flowchart LR
 | **Proxmox VE** | Host | `10.10.50.10:8006` · `pve.home.lab` · `pve.quocdinh.dev` | Quản lý toàn bộ VM, LXC | ✅ | [Chương 5](./journey/mini-pc-proxmox.mdx) |
 | **Caddy** | LXC | `10.10.50.20` | Reverse proxy, cửa vào chung cho mọi service | ✅ | [Chương 7](./journey/caddy-reverse-proxy.md) |
 | **PostgreSQL** | LXC | `10.10.50.25:5432` | Database dùng chung, mỗi app một DB và role | ✅ Chưa có data | [Chương 8](./journey/postgresql.md) |
-| **K3s** | VM | `10.10.50.30` | Sẽ làm K3s master, Dell chuyển thành worker | 🚧 Chưa cài | [Chương 10](./journey/k3s-roadmap.md) |
+| **K3s** | VM | `10.10.50.30` · `k3s.home.lab:6443` | K3s server (master), Dell là worker | ✅ Chưa có workload | [Chương 10](./journey/k3s-roadmap.md) |
 | **Tailscale** | LXC | `10.10.50.40` | Subnet router cho `10.10.12.0/24` và `10.10.50.0/24` | ✅ | [Chương 11](./journey/tailscale.md) |
 | **Keycloak** | LXC | `10.10.50.50:8080` · `auth.quocdinh.dev` | Đăng nhập tập trung (SSO) | 🚧 Chưa cấu hình | TODO |
 | **cloudflared** | LXC | `10.10.50.111` | Cloudflare Tunnel, chung tunnel với connector trên Dell | ✅ | [Chương 4](./journey/cloudflare-tunnel.md) |

@@ -22,7 +22,7 @@ Dải `.2` đến `.99` của mỗi mạng dành cho IP tĩnh.
 |---|---|---|
 | `192.168.4.3` | ZTE E1600 (AP gia đình) | Static lease trên MikroTik |
 | `10.10.12.3` | Aruba IAP-325 (AP Work + IoT) | Static lease trên MikroTik, trang quản trị `:4343` |
-| `10.10.12.50` | Dell Inspiron 5559 (laptop homelab) | K3s master, Docker, Tailscale, cloudflared |
+| `10.10.12.50` (dự kiến) | Dell Inspiron 5559 (laptop homelab) | K3s worker, Docker, Tailscale, cloudflared. 🚧 Hiện IP động, cần static lease |
 
 ## HOMELAB
 
@@ -32,7 +32,7 @@ Dải `.2` đến `.99` của mỗi mạng dành cho IP tĩnh.
 | `10.10.50.10` | Proxmox host (ThinkCentre M710q) | Bare metal | ✅ |
 | `10.10.50.20` | Caddy | LXC | ✅ |
 | `10.10.50.25` | PostgreSQL | LXC | ✅ Chưa có data |
-| `10.10.50.30` | K3s | VM | 🚧 Đã tạo, chưa cài gì |
+| `10.10.50.30` | K3s master (`k3s.home.lab`) | VM | ✅ Chưa có workload |
 | `10.10.50.40` | Tailscale (subnet router) | LXC | ✅ |
 | `10.10.50.50` | Keycloak | LXC | 🚧 Chưa cấu hình |
 | `10.10.50.111` | cloudflared | LXC | ✅ |
@@ -51,7 +51,7 @@ MagicDNS suffix: `taila131e8.ts.net`.
 | IP Tailscale | Máy | Hệ điều hành | Vai trò |
 |---|---|---|---|
 | `100.90.33.73` | `dinh-phungq` | Windows | Máy tính cá nhân, truy cập homelab từ xa |
-| `100.95.176.16` | `homelab-master` | Linux | Dell 5559 (K3s master) |
+| `100.95.176.16` | `homelab-master` | Linux | Dell 5559 (K3s worker) |
 | `100.64.143.26` | `tailscale` | Linux | LXC `10.10.50.40`, subnet router |
 
 Chi tiết ở [chương 11](../journey/tailscale.md).

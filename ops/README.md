@@ -19,7 +19,7 @@ ops/
 │   ├── inventory/      # Dell, VM K3s, các LXC
 │   └── playbooks/      # mỗi service một playbook
 └── kubernetes/
-    ├── bootstrap/      # root-app.yaml (app-of-apps), apply tay 1 lần sau khi cài Argo CD
+    ├── bootstrap/      # root-app.yaml (app-of-apps) + argocd/values.yaml, dùng lúc bootstrap
     ├── projects/       # AppProject, apply tay cùng bootstrap
     ├── applications/   # Argo CD Application, root-app tự sync thư mục này
     ├── platform/       # thành phần nền của cluster: metallb, traefik/gateway, cert-manager, sealed-secrets
@@ -29,13 +29,26 @@ ops/
 ## Dựng lại từ đầu
 
 1. `tofu/`: tạo VM/LXC, cấu hình MikroTik, Cloudflare. 🚧 chưa có code.
-2. `ansible/`: cài K3s (VM `10.10.50.30` làm master, Dell `10.10.12.50` làm worker) và các service trong LXC. 🚧 chưa có code.
-3. Cài Argo CD vào K3s, rồi:
+2. `ansible/`: cài K3s và các service trong LXC. 🚧 chưa có code. Hiện K3s đã cài tay: master là VM `10.10.50.30`, worker là Dell (`dell-worker`). Xem chương 10 trong `docs/`.
+3. **Bootstrap Argo CD** (chạy tay 1 lần, từ máy có kubeconfig, đứng ở gốc repo):
    ```bash
-   kubectl apply -f ops/kubernetes/projects/
-   kubectl apply -f ops/kubernetes/bootstrap/root-app.yaml
+   helm repo add argo https://argoproj.github.io/argo-helm && helm repo update
+   helm upgrade --install argocd argo/argo-cd -n argocd --create-namespace \
+     --version 10.0.1 -f ops/kubernetes/bootstrap/argocd/values.yaml
+   kubectl apply -f ops/kubernetes/projects/ -f ops/kubernetes/bootstrap/root-app.yaml
    ```
-   Từ đây Argo CD tự sync `ops/kubernetes/applications/`.
+   - `--version` phải giống `targetRevision` trong `kubernetes/applications/argocd.yaml`.
+   - Từ đây root app sync `kubernetes/applications/`, trong đó có Application `argocd`: Argo CD tự quản lý chính nó. Muốn đổi cấu hình Argo CD thì sửa `bootstrap/argocd/values.yaml` rồi push, không chạy `helm` tay nữa.
+   - Mật khẩu admin lần đầu: `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}"` (base64).
+   - Nếu repo `homelab` để private, phải thêm credential cho repo trước (🚧 TODO).
+
+### Thứ tự triển khai tiếp theo trong cluster
+
+1. Argo CD (bước 3 ở trên).
+2. MetalLB, pool `10.10.50.200+`.
+3. Traefik + cert-manager cho `*.apps.quocdinh.dev`.
+4. SOPS hoặc Sealed Secrets.
+5. Deploy `nginx-demo` chạy trọn từ Internet tới Pod.
 
 ## Thêm một ứng dụng vào K3s
 

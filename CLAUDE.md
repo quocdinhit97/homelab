@@ -23,6 +23,8 @@
 - **Mạng**: 4 mạng cố định (Gia đình `192.168.4.0/24`, Work `10.10.12.0/24`, IoT `192.168.10.0/24` VLAN 10, Homelab `10.10.50.0/24`). IP tĩnh dùng dải `.2` đến `.99`. Thêm máy mới thì cập nhật IP plan trước khi tạo.
 - **Truy cập**: mọi HTTP(S) đi qua Caddy `10.10.50.20`. Nội bộ dùng `*.home.lab` (MikroTik DNS → Caddy, `tls internal`). Public dùng `*.quocdinh.dev` qua Cloudflare Tunnel → Caddy. App trong K3s dùng `*.apps.quocdinh.dev`, Caddy chỉ trỏ vào VIP của K3s, không trỏ vào Pod.
 - **Không port-forward từ WAN.** Không public PostgreSQL `5432`. Giao diện quản trị public phải có Cloudflare Access. Quản trị từ xa dùng Tailscale.
+- **K3s**: master là VM `10.10.50.30`, worker là Dell (`dell-worker`). Argo CD tự quản lý chính nó qua Application `argocd`; đổi cấu hình Argo CD bằng cách sửa `ops/kubernetes/bootstrap/argocd/values.yaml` và push, không `helm upgrade` tay. Phiên bản chart trong lệnh bootstrap và trong `applications/argocd.yaml` phải giống nhau.
+- **Immich** ở lại Docker trên Dell cho tới khi có storage dùng chung. Không chuyển vào K3s trước khi có backup.
 - **PostgreSQL** `10.10.50.25` chạy ngoài K3s. Mỗi app một database và một role, không dùng superuser.
 - **Firewall tách mạng chưa bật.** Khi bật phải mở kèm các ngoại lệ ghi trong `docs/docs/reference/firewall-policy.md`.
 

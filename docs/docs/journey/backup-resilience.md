@@ -21,11 +21,40 @@ Immich cần sao lưu **cả hai** phần, thiếu một phần là không khôi
 
 | Phần | Nằm ở | Cách sao lưu |
 |---|---|---|
-| Ảnh, video gốc | `/mnt/photos/immich/library` (SSD qua USB) | Sao chép sang ổ hoặc máy khác (rsync, restic) |
-| Database | Container `immich_postgres` trên ổ trong máy | Immich tự dump định kỳ vào `UPLOAD_LOCATION/backups`, hoặc `pg_dumpall` |
+| Ảnh, video gốc | `/mnt/photos/immich/library` (SSD qua USB) | Restic hoặc Kopia, chạy định kỳ |
+| Database | Container PostgreSQL của Immich trên ổ trong máy | Dump ra file (`pg_dumpall` hoặc bản dump tự động của Immich trong `UPLOAD_LOCATION/backups`), rồi Restic/Kopia sao lưu cùng ảnh |
+
+### Nguyên tắc 3-2-1
+
+- **3** bản dữ liệu: bản gốc trên Dell và 2 bản sao.
+- **2** loại thiết bị khác nhau: một bản ở NAS hoặc ổ ngoài trong nhà.
+- **1** bản ở ngoài nhà: cloud, ví dụ Backblaze B2.
+
+```mermaid
+flowchart LR
+  subgraph DELL["Dell 5559"]
+    IMM@{ device: "immich", label: "<b>Immich</b><br/>ảnh + DB dump" }
+    R@{ device: "backup", label: "<b>Restic / Kopia</b><br/>chạy theo lịch" }
+  end
+  NAS@{ device: "nas", label: "<b>NAS / ổ ngoài</b><br/>trong nhà" }
+  B2@{ device: "cloudflare", label: "<b>Cloud</b><br/>vd. Backblaze B2" }
+  IMM e1@--> R
+  R e2@-->|bản 2| NAS
+  R e3@-->|bản 3, mã hóa| B2
+  e1@{ animate: true }
+  e2@{ animate: true }
+  e3@{ animate: true }
+  class e1 eMain
+  class e2,e3 eBackup
+  class DELL zMain
+```
+
+Restic và Kopia đều mã hóa, khử trùng lặp và chỉ gửi phần thay đổi, nên ảnh mới chụp chỉ tốn vài phút mỗi lần.
+
+**Quyết định:** Immich tạm thời vẫn chạy trên Docker, chưa chuyển vào K3s. Backup làm trước, chuyển sau khi có storage dùng chung. Xem [chương 10](./k3s-roadmap.md#immich-tạm-thời-giữ-trên-docker).
 
 :::caution TODO
-Chọn đích backup (NAS, ổ ngoài, cloud), lịch chạy, retention và **test restore**.
+Chọn Restic hay Kopia, mua NAS hoặc ổ ngoài, tạo bucket cloud, viết lịch chạy (systemd timer), retention, và **test restore** thử một album.
 :::
 
 ## Hai lớp backup cho PostgreSQL

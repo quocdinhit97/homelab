@@ -8,9 +8,10 @@ metadata:
 spec:
   description: Homelab Project
 
-  # Chỉ cho phép lấy manifest từ repo homelab
+  # Chỉ cho phép lấy manifest từ repo homelab và các Helm repo đã duyệt
   sourceRepos:
   - https://github.com/quocdinhit97/homelab.git
+  - https://argoproj.github.io/argo-helm   # chart argo-cd
 
   destinations:
   - namespace: '*'

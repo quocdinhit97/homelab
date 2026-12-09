@@ -1,0 +1,17 @@
+# Values cho Helm chart argo-cd (https://argoproj.github.io/argo-helm).
+# Dùng 2 nơi, phải giống nhau:
+#   1. Lần bootstrap đầu tiên: helm upgrade --install ... -f ops/kubernetes/bootstrap/argocd/values.yaml
+#   2. Application "argocd" (ops/kubernetes/applications/argocd.yaml) để Argo CD tự quản lý chính nó.
+# Không đặt secret ở đây.
+
+global:
+  domain: argocd.home.lab
+
+configs:
+  params:
+    # TLS do Caddy / Traefik đảm nhận, argocd-server chạy HTTP phía sau
+    server.insecure: true
+
+# Chưa dùng SSO qua Dex. Sau này nối Keycloak bằng OIDC trực tiếp.
+dex:
+  enabled: false
