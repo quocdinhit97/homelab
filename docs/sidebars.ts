@@ -19,6 +19,7 @@ const sidebars: SidebarsConfig = {
         'journey/backup-resilience',
         'journey/k3s-roadmap',
         'journey/tailscale',
+        'journey/infrastructure-as-code',
       ],
     },
   ],

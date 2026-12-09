@@ -9,7 +9,7 @@ title: 4. Cloudflare Tunnel
 
 Muốn truy cập một số service từ bên ngoài, nhưng **không** muốn mở port trên WAN.
 
-## Giai đoạn 1: connector chạy trên laptop
+## Thử đầu tiên: connector chạy trên laptop
 
 ```mermaid
 flowchart LR
@@ -32,7 +32,9 @@ flowchart LR
 
 Nhược điểm: laptop sleep, tắt máy hoặc rớt Wi-Fi thì tunnel chết theo.
 
-## Giai đoạn 2: thêm connector trong LXC trên ThinkCentre
+## Đưa connector lên ThinkCentre
+
+Connector nên chạy ở nơi luôn bật và cắm dây. Một LXC nhỏ trên Proxmox là chỗ hợp lý.
 
 `cloudflared` LXC: **`10.10.50.111`**, nằm cùng subnet HOMELAB với Caddy, đi bằng dây Ethernet.
 
@@ -66,9 +68,9 @@ flowchart LR
 HTTPS public được Cloudflare terminate ở edge. Đoạn cloudflared → Caddy đi HTTP trong subnet HOMELAB, nên site block public ở Caddy có thể là `http://`.
 :::
 
-## Hiện tại: hai connector, một tunnel
+## Hai connector, một tunnel
 
-Connector trên laptop **chưa tắt**. Cả hai connector cùng chạy một tunnel, cùng một token:
+Một tunnel có thể có nhiều connector cùng chạy bằng một token. Cloudflare coi chúng là các đường dự phòng của nhau: một connector chết, request đi qua connector còn lại. Đó cũng là cách chuyển connector sang máy mới mà không gián đoạn. Lúc này cả hai đang cùng chạy:
 
 | Connector | Máy | Mạng |
 |---|---|---|

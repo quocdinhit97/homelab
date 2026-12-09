@@ -7,28 +7,28 @@ import {Products} from '@site/src/components/ProductCard';
 
 # 9. Backup & độ ổn định
 
-:::danger Hiện trạng: chưa có backup nào
-- **Immich** (laptop): ảnh gốc trên SSD qua USB và database PostgreSQL trong Docker đều chưa được sao lưu.
-- **Proxmox**: chưa có backup job cho các LXC, VM.
-- **NAS**: chưa có, vẫn nằm trong danh sách dự kiến.
+Homelab chạy được rồi, nhưng thử hỏi một câu khó chịu: nếu sáng mai ổ SSD chứa ảnh không lên nữa thì sao? Toàn bộ ảnh các chuyến đi nằm trên **đúng một ổ**, cắm qua USB. Không có bản thứ hai nào cả. Chương này đi tìm cách để câu hỏi đó không còn đáng sợ.
 
-Ảnh là dữ liệu không thể tạo lại, nên Immich là thứ cần backup đầu tiên.
-:::
+## Bắt đầu từ thứ không thể tạo lại
 
-## Backup Immich
+Không phải dữ liệu nào cũng quan trọng như nhau. LXC Caddy hỏng thì dựng lại trong 10 phút. Image Docker mất thì tải lại. Nhưng **ảnh gốc** mất là mất vĩnh viễn. Vì vậy backup bắt đầu từ Immich.
 
-Immich cần sao lưu **cả hai** phần, thiếu một phần là không khôi phục được đầy đủ:
+Immich có hai phần, thiếu một phần là không khôi phục được trọn vẹn:
 
-| Phần | Nằm ở | Cách sao lưu |
+| Phần | Nằm ở | Vì sao cần |
 |---|---|---|
-| Ảnh, video gốc | `/mnt/photos/immich/library` (SSD qua USB) | Restic hoặc Kopia, chạy định kỳ |
-| Database | Container PostgreSQL của Immich trên ổ trong máy | Dump ra file (`pg_dumpall` hoặc bản dump tự động của Immich trong `UPLOAD_LOCATION/backups`), rồi Restic/Kopia sao lưu cùng ảnh |
+| Ảnh, video gốc | `/mnt/photos/immich/library` (SSD qua USB) | Dữ liệu thật, không thể tạo lại |
+| Database | Container PostgreSQL của Immich, trên ổ trong máy | Album, người trong ảnh, metadata. Mất database thì còn ảnh nhưng mất hết cách sắp xếp |
 
-### Nguyên tắc 3-2-1
+Database không nên copy thẳng thư mục dữ liệu khi đang chạy, vì file có thể đang ghi dở. Cách đúng là **dump** ra file trước (`pg_dumpall`, hoặc dùng bản dump tự động mà Immich lưu trong `UPLOAD_LOCATION/backups`), rồi backup file dump đó.
 
-- **3** bản dữ liệu: bản gốc trên Dell và 2 bản sao.
-- **2** loại thiết bị khác nhau: một bản ở NAS hoặc ổ ngoài trong nhà.
-- **1** bản ở ngoài nhà: cloud, ví dụ Backblaze B2.
+## Nguyên tắc 3-2-1
+
+Một quy tắc cũ nhưng rất đúng:
+
+- **3** bản dữ liệu: bản gốc và 2 bản sao.
+- **2** loại thiết bị khác nhau: một ổ hỏng không kéo theo bản kia.
+- **1** bản ở ngoài nhà: cháy, trộm, sét đánh cũng không mất hết.
 
 ```mermaid
 flowchart LR
@@ -49,13 +49,37 @@ flowchart LR
   class DELL zMain
 ```
 
-Restic và Kopia đều mã hóa, khử trùng lặp và chỉ gửi phần thay đổi, nên ảnh mới chụp chỉ tốn vài phút mỗi lần.
+## Chọn công cụ: Restic hay Kopia
 
-**Quyết định:** Immich tạm thời vẫn chạy trên Docker, chưa chuyển vào K3s. Backup làm trước, chuyển sau khi có storage dùng chung. Xem [chương 10](./k3s-roadmap.md#immich-tạm-thời-giữ-trên-docker).
+Copy bằng `rsync` thì đơn giản, nhưng chỉ giữ được bản mới nhất: lỡ xóa nhầm một album, lần chạy sau cũng xóa luôn ở bản sao. Công cụ backup thật sự giải quyết việc đó bằng **snapshot**:
+
+- **Snapshot theo thời gian**: mỗi lần chạy tạo một mốc, muốn lấy lại ảnh của tuần trước thì mở mốc tuần trước.
+- **Khử trùng lặp**: dữ liệu được chia thành từng khối, khối nào đã có thì không lưu lại. Ảnh cũ không bị gửi lại mỗi lần, chỉ ảnh mới tốn thời gian.
+- **Mã hóa trước khi gửi đi**: bản trên cloud chỉ là dữ liệu mã hóa, nhà cung cấp không xem được ảnh.
+
+| | Restic | Kopia |
+|---|---|---|
+| Cách dùng | Dòng lệnh, gọn, dễ viết script | Dòng lệnh và có giao diện web |
+| Đích lưu | Ổ local, SFTP, S3, Backblaze B2... | Tương tự |
+| Hợp với | Người thích systemd timer và script | Người muốn xem, khôi phục bằng giao diện |
+
+Cả hai đều tốt. Nếu thích tự động hóa bằng script như price-checker ở [chương 3](./old-laptop.mdx), Restic là lựa chọn tự nhiên.
+
+## Những bước sẽ làm
+
+1. Có chỗ chứa trong nhà: NAS hoặc một ổ ngoài.
+2. Tạo bucket trên cloud (ví dụ Backblaze B2), giá rẻ cho dữ liệu ít đọc.
+3. Script backup: dump database Immich, rồi Restic/Kopia snapshot cả thư mục ảnh lẫn file dump, gửi tới cả hai đích.
+4. Chạy bằng **systemd timer** mỗi đêm, giữ snapshot theo kiểu 7 ngày, 4 tuần, 12 tháng.
+5. **Thử khôi phục** một album ra thư mục khác. Backup chưa từng được restore thử thì chưa thể tin.
 
 :::caution TODO
-Chọn Restic hay Kopia, mua NAS hoặc ổ ngoài, tạo bucket cloud, viết lịch chạy (systemd timer), retention, và **test restore** thử một album.
+Chọn công cụ, mua ổ hoặc NAS, viết script và lịch chạy, ghi lại lần test restore đầu tiên.
 :::
+
+## Còn Immich và K3s?
+
+Ảnh nằm trên ổ cắm vào Dell, nên Immich vẫn chạy trên Docker. Chuyển vào K3s chỉ có ý nghĩa khi có storage dùng chung, lý do nằm ở [chương 10](./k3s-roadmap.md#có-nên-đưa-immich-vào-k3s).
 
 ## Hai lớp backup cho PostgreSQL
 

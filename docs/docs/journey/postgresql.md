@@ -5,7 +5,7 @@ title: 8. PostgreSQL
 
 # 8. PostgreSQL chạy riêng trong LXC
 
-## Quyết định
+## Vì sao chạy riêng trong LXC
 
 - Chạy **native trong LXC**, độc lập với K3s, để ổn định và dễ backup.
 - **Không** đặt data directory trên NFS. Dùng SSD/NVMe local, còn backup thì đẩy ra NAS.

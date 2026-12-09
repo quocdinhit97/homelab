@@ -3,45 +3,50 @@ sidebar_position: 6
 title: Đánh giá phần cứng
 ---
 
-# Đánh giá phần cứng và nâng cấp
+# Nhìn lại phần cứng: cái gì đủ, cái gì nên nâng cấp
 
-Đánh giá tháng 12/2026, dựa trên những gì homelab đang chạy và kế hoạch sắp tới (K3s, Argo CD, backup).
+Sau một thời gian chạy Proxmox, K3s và các service, đây là lúc nhìn lại từng thiết bị: nó đang gánh việc gì, giới hạn nằm ở đâu, và nâng cấp cái nào thì đáng tiền nhất.
 
-## Thiết bị mạng
+## Router: MikroTik hEX RB750Gr3
 
-| Thiết bị | Đánh giá | Cần làm |
-|---|---|---|
-| **MikroTik hEX RB750Gr3** | Đủ dùng cho hiện tại: PPPoE, 4 mạng, DNS. CPU yếu, khi bật đủ firewall tách mạng và VLAN thì tốc độ định tuyến giữa các mạng sẽ giảm, nhất là với đường truyền lớn. | Giữ. Theo dõi CPU sau khi bật firewall. Chỉ nâng cấp nếu CPU thường xuyên quá tải. |
-| **ZTE E1600** | Ổn cho mạng gia đình. | Giữ. |
-| **Aruba IAP-325** | Ổn: nhiều SSID, VLAN, cách ly client. | Giữ. |
-| **Cổng `ether5`** | Đang trống. | Cắm dây cho Dell để bỏ phụ thuộc Wi-Fi. |
+hEX chạy PPPoE, 4 mạng, DHCP, DNS rất nhẹ nhàng. Giới hạn của nó nằm ở **CPU**: traffic đi giữa các mạng (ví dụ Dell ở WORK gọi master K3s ở HOMELAB) phải đi qua CPU của router. Khi bật đủ bộ firewall tách mạng, mỗi gói tin phải qua thêm nhiều rule, tốc độ giữa các mạng sẽ giảm.
+
+Hiện tại vẫn đủ. Cách kiểm tra: sau khi bật firewall, mở **Tools > Profile** trong WinBox lúc đang copy file lớn giữa hai mạng. Nếu CPU thường xuyên chạm 100% thì mới tính tới router mạnh hơn.
+
+## Access point: ZTE E1600 và Aruba IAP-325
+
+Cả hai đều ổn. Aruba có đủ thứ cần cho mạng Work và IoT: nhiều SSID gắn VLAN, cách ly client. Không cần thay.
 
 ## ThinkCentre M710q
 
-| Thành phần | Đánh giá |
+| Thành phần | Nhận xét |
 |---|---|
-| **RAM 32 GB** | Đủ cho các LXC hiện tại và 1 đến 2 VM K3s. |
-| **CPU 4 nhân** | Hơi chật khi thêm nhiều VM K3s, nhưng đủ cho giai đoạn này. |
-| **NVMe 256 GB** | **Điểm nghẽn chính.** Proxmox, disk các VM/LXC, image container đều nằm đây, sẽ đầy nhanh. |
-| **SSD 128 GB** | Nhỏ, dùng tạm cho dữ liệu phụ. |
+| **RAM 32 GB** | Thoải mái cho các LXC và 1 đến 2 VM K3s |
+| **CPU 4 nhân** | Đủ dùng, sẽ hơi chật nếu chạy nhiều VM K3s cùng lúc |
+| **NVMe 256 GB** | **Nút thắt lớn nhất.** Proxmox, disk của mọi VM/LXC, image container, bản snapshot đều nằm ở đây |
+| **SSD 128 GB** | Nhỏ, chỉ hợp làm chỗ chứa phụ |
 
-## Dell Inspiron 5559
+RAM và CPU có thể chờ, nhưng dung lượng ổ sẽ hết sớm nhất. Thay NVMe 1 TB là nâng cấp đáng giá nhất cho máy này.
 
-Đủ làm K3s worker và chạy Docker cho Immich. Điểm yếu là Wi-Fi: nên cắm dây vào `ether5` của MikroTik và đặt static lease.
+## Dell 5559
 
-## Còn thiếu
+Đủ sức làm K3s worker và chạy Immich trên Docker. Điểm yếu duy nhất là **Wi-Fi**: worker rớt mạng thì Pod trên nó cũng mất kết nối. MikroTik còn trống cổng `ether5`, một sợi dây LAN là xong.
 
-- **UPS**: mất điện đột ngột có thể làm hỏng dữ liệu của PostgreSQL và VM. Xem [chương 9](../journey/backup-resilience.md).
-- **Nơi lưu backup riêng**: NAS hoặc ổ ngoài. Hiện chưa có chỗ nào để chứa bản sao của ảnh Immich.
+## Những thứ còn thiếu
 
-## Thứ tự nâng cấp đề xuất
+- **UPS.** Mất điện đúng lúc PostgreSQL hoặc VM đang ghi disk có thể làm hỏng dữ liệu. UPS cho thời gian để tắt máy đúng cách, và NUT giúp việc tắt máy diễn ra tự động.
+- **Nơi lưu backup riêng.** Ảnh Immich chỉ có một bản. Một NAS hoặc ổ ngoài là điều kiện để làm [backup 3-2-1](../journey/backup-resilience.md).
 
-1. **Ổ backup** (NAS hoặc ổ ngoài): bảo vệ ảnh Immich, dữ liệu không thể tạo lại.
-2. **NVMe 1 TB** cho ThinkCentre: thay ổ 256 GB.
-3. **UPS** kèm NUT để tắt máy an toàn.
+## Nâng cấp theo thứ tự nào
+
+Ưu tiên thứ bảo vệ dữ liệu trước, rồi mới tới thứ tăng sức mạnh:
+
+1. **Ổ backup** (NAS hoặc ổ ngoài): ảnh là thứ duy nhất không thể tạo lại.
+2. **NVMe 1 TB** cho ThinkCentre.
+3. **UPS** kèm NUT.
 4. **Dây LAN cho Dell** vào `ether5`.
-5. MikroTik mạnh hơn: chỉ khi cần.
+5. **Router mạnh hơn**: chỉ khi số liệu cho thấy hEX quá tải.
 
 :::caution TODO
-Model cụ thể và giá cho NVMe, UPS, NAS/ổ ngoài.
+Model cụ thể và giá cho NVMe, UPS, NAS hoặc ổ ngoài.
 :::

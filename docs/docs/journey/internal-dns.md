@@ -9,7 +9,7 @@ title: 6. DNS nội bộ
 
 Nhớ `https://10.10.50.10:8006` cho từng service thì rất mệt. Cần gõ được `pve.home.lab`.
 
-## Quyết định: không dùng AdGuard chỉ để làm local DNS
+## Có cần AdGuard hay Pi-hole không?
 
 MikroTik vốn đã làm DNS resolver/cache, chỉ cần thêm **static DNS**. Không cần chạy thêm một service chỉ để cấp domain nội bộ.
 
