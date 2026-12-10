@@ -1,5 +1,5 @@
-# Argo CD tự quản lý chính nó.
-# Phiên bản chart phải giống phiên bản dùng lúc bootstrap (xem ops/README.md).
+# Argo CD manages itself.
+# Chart version must match the one used at bootstrap (see ops/README.md).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 
@@ -13,7 +13,7 @@ spec:
   sources:
   - repoURL: https://argoproj.github.io/argo-helm
     chart: argo-cd
-    targetRevision: 10.20.6   # `helm search repo argo/argo-cd` trước khi bootstrap
+    targetRevision: 10.20.6   # check with `helm search repo argo/argo-cd` before bootstrap
     helm:
       releaseName: argocd
       valueFiles:
@@ -28,7 +28,7 @@ spec:
 
   syncPolicy:
     automated:
-      prune: false     # không để Argo CD tự xóa thành phần của chính nó
+      prune: false     # never let Argo CD prune its own components
       selfHeal: true
     syncOptions:
-    - ServerSideApply=true   # CRD của Argo CD lớn, cần server-side apply
+    - ServerSideApply=true   # Argo CD CRDs are large, server-side apply required

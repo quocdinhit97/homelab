@@ -386,7 +386,7 @@ Từ giờ, **không chạy `helm upgrade` cho Argo CD nữa**. Muốn nâng c�
 | App `argocd` lỗi khi sync CRD, báo quá lớn | CRD của Argo CD vượt giới hạn của client-side apply | Giữ `ServerSideApply=true` trong `argocd.yaml` |
 | Sau khi sync, phiên bản Argo CD tự đổi | `--version` và `targetRevision` khác nhau | Sửa cho giống nhau, push |
 | `port-forward` báo `connection refused` | Pod `argocd-server` chưa sẵn sàng | Chờ bước 3 xong rồi thử lại |
-| `nginx-demo` đứng ở `Progressing` | Ingress chưa có địa chỉ, hoặc Pod chưa kéo xong image | `kubectl get ingress,pods -n default`, xem cột ADDRESS và trạng thái Pod |
+| `nginx-demo` đứng ở `Progressing` | Ingress chưa có địa chỉ, hoặc Pod chưa kéo xong image | `kubectl get ingress,pods -n nginx-demo`, xem cột ADDRESS và trạng thái Pod |
 
 ## Những gì sẽ học tiếp trong cluster
 

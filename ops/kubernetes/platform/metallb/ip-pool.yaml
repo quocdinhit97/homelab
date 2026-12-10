@@ -1,4 +1,4 @@
-# Dải IP MetalLB được phép cấp. Nằm ngoài DHCP pool (.100 đến .199) của HOMELAB.
+# IP range MetalLB may hand out. Outside the HOMELAB DHCP pool (.100 to .199).
 apiVersion: metallb.io/v1beta1
 kind: IPAddressPool
 metadata:

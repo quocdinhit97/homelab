@@ -1,7 +1,7 @@
 ---
-# Triển khai cấu hình Caddy. Chạy từ thư mục ops/ansible:
-#   ansible-playbook playbooks/caddy.yml --check --diff   # xem trước thay đổi
-#   ansible-playbook playbooks/caddy.yml                  # áp dụng
+# Deploy Caddy configuration. Run from the ops/ansible directory:
+#   ansible-playbook playbooks/caddy.yml --check --diff   # preview changes
+#   ansible-playbook playbooks/caddy.yml                  # apply changes
 - name: Caddy reverse proxy
   hosts: caddy
   roles:

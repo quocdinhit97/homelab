@@ -1,5 +1,5 @@
-# Traefik: cửa vào HTTP của cluster, nhận IP cố định 10.10.50.200 từ MetalLB.
-# Thay cho Traefik đi kèm K3s (đã tắt bằng `disable: [traefik]` trong config K3s).
+# Traefik: HTTP entry point of the cluster, gets the fixed IP 10.10.50.200 from MetalLB.
+# Replaces the Traefik bundled with K3s (disabled via `disable: [traefik]` in the K3s config).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 
@@ -13,7 +13,7 @@ spec:
   sources:
   - repoURL: https://traefik.github.io/charts
     chart: traefik
-    targetRevision: 43.1.0   # kiểm tra bằng `helm search repo traefik/traefik`
+    targetRevision: 43.1.0   # check with `helm search repo traefik/traefik`
     helm:
       releaseName: traefik
       valueFiles:

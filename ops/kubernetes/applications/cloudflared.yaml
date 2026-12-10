@@ -1,0 +1,26 @@
+# cloudflared in K3s: connectors for the tunnel dedicated to in-cluster apps.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: cloudflared
+  namespace: argocd
+
+spec:
+  project: homelab
+
+  source:
+    repoURL: https://github.com/quocdinhit97/homelab.git
+    targetRevision: main
+    path: ops/kubernetes/platform/cloudflared
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cloudflared
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true

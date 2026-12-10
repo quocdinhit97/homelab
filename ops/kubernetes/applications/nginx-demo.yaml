@@ -1,3 +1,5 @@
+# nginx-demo: sample app used to test the full path (Caddy / Cloudflare -> Traefik -> Pod).
+# Each app gets its own namespace, never `default`.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 
@@ -15,7 +17,7 @@ spec:
 
   destination:
     server: https://kubernetes.default.svc
-    namespace: default
+    namespace: nginx-demo
 
   syncPolicy:
     automated:
@@ -23,4 +25,4 @@ spec:
       selfHeal: true
 
     syncOptions:
-    - CreateNamespace=true
+    - CreateNamespace=true   # Argo CD creates the nginx-demo namespace on first sync

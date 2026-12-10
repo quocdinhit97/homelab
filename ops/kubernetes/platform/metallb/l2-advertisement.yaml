@@ -1,6 +1,6 @@
-# Quảng bá IP bằng ARP (Layer 2).
-# Chỉ node k3s-master nằm trong 10.10.50.0/24 mới trả lời ARP cho dải này được.
-# Dell (worker) ở mạng Work nên không được phép quảng bá.
+# Announce IPs via ARP (Layer 2).
+# Only k3s-master sits in 10.10.50.0/24, so only it can answer ARP for this range.
+# The Dell worker is on the Work network, so it must not announce.
 apiVersion: metallb.io/v1beta1
 kind: L2Advertisement
 metadata:

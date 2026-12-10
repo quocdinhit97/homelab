@@ -1,0 +1,13 @@
+# SOPS encryption rules for the whole repo.
+# `sops -e -i <file>.sops.yaml` finds this file (walking up parent folders) to pick the key.
+# path_regex uses [\\/] so it matches both Linux (/) and Windows (\) path separators.
+creation_rules:
+  # Kubernetes Secrets: only encrypt values under data/stringData,
+  # keep apiVersion, kind and metadata readable in Git.
+  - path_regex: ops[\\/]kubernetes[\\/].*\.sops\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: age1vccydknp7trnskpkzu42ns4mtkhdzyc4au0e9fkzp2qu5y6wqd8qlcg8yg
+
+  # OpenTofu secrets: flat YAML (key: value), every value encrypted.
+  - path_regex: ops[\\/]tofu[\\/].*\.sops\.yaml$
+    age: age1vccydknp7trnskpkzu42ns4mtkhdzyc4au0e9fkzp2qu5y6wqd8qlcg8yg

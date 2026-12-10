@@ -1,0 +1,15 @@
+# K3s tunnel config (locally-managed: lives in Git, not in the dashboard).
+# The tunnel ID is not a secret: it is public in every CNAME <TUNNEL_ID>.cfargotunnel.com.
+tunnel: a30c4379-4a41-4cb4-a0da-c2a48bdcf40a
+credentials-file: /etc/cloudflared/creds/credentials.json
+
+# /ready for the liveness probe, /metrics for Prometheus later
+metrics: 0.0.0.0:2000
+# Version is pinned by the image, never self-update inside the Pod
+no-autoupdate: true
+
+ingress:
+# A single catch-all rule: send every hostname to Traefik.
+# Traefik routes by the Host header, so adding an app never touches this file.
+# Which hostnames are public is decided by external-dns (DNS exists only for Ingress hosts).
+- service: http://traefik.traefik.svc.cluster.local:80

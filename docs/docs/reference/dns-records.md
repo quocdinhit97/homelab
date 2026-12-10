@@ -39,8 +39,18 @@ Mọi hostname public đều đi theo đường: Internet → Cloudflare → tun
 | `auth.quocdinh.dev` | Keycloak `10.10.50.50:8080` | 🚧 Keycloak chưa cấu hình |
 | Immich | Laptop `10.10.12.50:2283` | TODO |
 | Các service test | TODO | TODO |
-| `*.apps.quocdinh.dev` | K3s Gateway | 🚧 |
 
 :::caution TODO
 Hostname public của Immich và danh sách service test, dự định giữ hay bỏ. Caddyfile hiện tại chưa có site block cho Immich, cần xác nhận Immich đi qua Caddy hay tunnel trỏ thẳng vào laptop.
 :::
+
+## Public cho app trong K3s (external-dns)
+
+App trong K3s **không** đi qua Caddy và tunnel cũ. external-dns tạo record tự động từ host trong Ingress, xem [chương 15](../journey/public-apps-gitops.md).
+
+| Hostname | Record | Trỏ tới | Quản lý bởi |
+|---|---|---|---|
+| `<app>.quocdinh.dev`, `<app>.vivu.dev` | CNAME (proxied) + TXT owner `homelab-k3s` | `<TUNNEL_ID>.cfargotunnel.com` (tunnel `homelab-k3s`) | external-dns |
+| `nginx-demo.quocdinh.dev` | CNAME | tunnel `homelab-k3s` → Traefik → nginx-demo | external-dns |
+
+Tên public chỉ một cấp (`app.quocdinh.dev`), vì chứng chỉ Universal SSL không phủ `app.apps.quocdinh.dev`.

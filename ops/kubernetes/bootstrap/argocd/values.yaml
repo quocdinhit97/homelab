@@ -1,23 +1,57 @@
-# Values cho Helm chart argo-cd (https://argoproj.github.io/argo-helm).
-# Dùng 2 nơi, phải giống nhau:
-#   1. Lần bootstrap đầu tiên: helm upgrade --install ... -f ops/kubernetes/bootstrap/argocd/values.yaml
-#   2. Application "argocd" (ops/kubernetes/applications/argocd.yaml) để Argo CD tự quản lý chính nó.
-# Không đặt secret ở đây.
+# Values for the argo-cd Helm chart (https://argoproj.github.io/argo-helm).
+# Used in 2 places, which must stay identical:
+#   1. The first bootstrap: helm upgrade --install ... -f ops/kubernetes/bootstrap/argocd/values.yaml
+#   2. The "argocd" Application (ops/kubernetes/applications/argocd.yaml), so Argo CD manages itself.
+# Never put secrets here.
 
 global:
   domain: argocd.home.lab
 
 configs:
   params:
-    # TLS do Caddy / Traefik đảm nhận, argocd-server chạy HTTP phía sau
+    # TLS is terminated by Caddy / Traefik, argocd-server serves plain HTTP behind them
     server.insecure: true
+  cm:
+    # Let kustomize run the KSOPS plugin (decrypts *.sops.yaml files into Secrets)
+    kustomize.buildOptions: --enable-alpha-plugins --enable-exec
 
-# Chưa dùng SSO qua Dex. Sau này nối Keycloak bằng OIDC trực tiếp.
+# KSOPS: the repo-server decrypts SOPS files while rendering manifests, so the real Secret only exists in the cluster.
+# The age private key lives in the `sops-age` Secret (created by hand once at bootstrap, see ops/README.md).
+repoServer:
+  initContainers:
+  # Copy the ksops binary and a KSOPS-capable kustomize into a shared volume
+  - name: install-ksops
+    image: viaductoss/ksops:v4.5.1
+    command: ["/usr/local/bin/ksops", "install", "--with-kustomize", "/custom-tools"]
+    volumeMounts:
+    - name: custom-tools
+      mountPath: /custom-tools
+  env:
+  - name: SOPS_AGE_KEY_FILE
+    value: /sops-age/keys.txt
+  volumeMounts:
+  - name: custom-tools
+    mountPath: /usr/local/bin/kustomize
+    subPath: kustomize
+  - name: custom-tools
+    mountPath: /usr/local/bin/ksops
+    subPath: ksops
+  - name: sops-age
+    mountPath: /sops-age
+    readOnly: true
+  volumes:
+  - name: custom-tools
+    emptyDir: {}
+  - name: sops-age
+    secret:
+      secretName: sops-age
+
+# No SSO through Dex yet. Later: connect Keycloak directly via OIDC.
 dex:
   enabled: false
 
 server:
-  # Giao diện Argo CD qua Traefik: http://argocd.home.lab (Caddy lo HTTPS phía trước)
+  # Argo CD UI through Traefik: http://argocd.home.lab (Caddy handles HTTPS in front)
   ingress:
     enabled: true
     ingressClassName: traefik

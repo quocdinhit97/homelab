@@ -1,7 +1,7 @@
 ---
-# Đẩy Caddyfile lên máy. Caddy kiểm tra file mới TRƯỚC khi thay file cũ:
-# nếu file lỗi, task dừng và Caddy vẫn chạy với cấu hình cũ.
-- name: Cập nhật Caddyfile
+# Push the Caddyfile. `validate` checks the new file BEFORE replacing the old one:
+# if it is invalid the task fails and Caddy keeps running with the old config.
+- name: Copy Caddyfile
   ansible.builtin.copy:
     src: Caddyfile
     dest: /etc/caddy/Caddyfile
@@ -12,7 +12,7 @@
     validate: caddy validate --adapter caddyfile --config %s
   notify: Reload caddy
 
-- name: Đảm bảo Caddy đang chạy và tự bật khi khởi động
+- name: Ensure Caddy is running and enabled on boot
   ansible.builtin.systemd:
     name: caddy
     state: started

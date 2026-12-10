@@ -22,6 +22,8 @@ const sidebars: SidebarsConfig = {
         'journey/infrastructure-as-code',
         'journey/metallb-traefik',
         'journey/caddy-gitops',
+        'journey/public-apps-gitops',
+        'journey/cloudflare-opentofu',
       ],
     },
   ],

@@ -1,5 +1,5 @@
-# MetalLB: cấp IP LoadBalancer từ mạng LAN cho Service trong K3s.
-# Wave -2: cài trước để CRD (IPAddressPool, L2Advertisement) có sẵn cho metallb-config.
+# MetalLB: hands out LAN IPs to LoadBalancer Services in K3s.
+# Wave -2: installed first so the CRDs (IPAddressPool, L2Advertisement) exist for metallb-config.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 
@@ -15,7 +15,7 @@ spec:
   source:
     repoURL: https://metallb.github.io/metallb
     chart: metallb
-    targetRevision: 0.16.2   # kiểm tra bằng `helm search repo metallb/metallb`
+    targetRevision: 0.16.2   # check with `helm search repo metallb/metallb`
 
   destination:
     server: https://kubernetes.default.svc

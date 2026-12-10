@@ -1,0 +1,38 @@
+# Values for the external-dns chart (https://kubernetes-sigs.github.io/external-dns/).
+# external-dns watches Ingresses; for every host in one of the domains below
+# it creates a Cloudflare CNAME pointing to the K3s tunnel.
+
+provider:
+  name: cloudflare
+
+env:
+- name: CF_API_TOKEN
+  valueFrom:
+    secretKeyRef:
+      name: cloudflare-api-token   # built from secret/cloudflare-api-token.sops.yaml by KSOPS
+      key: api-token
+
+# Ingress only. LoadBalancer Services have internal IPs and must not be published.
+sources:
+- ingress
+
+# sync: create, update AND DELETE records when an Ingress goes away.
+# Only records whose owner TXT matches txtOwnerId are touched; hand-made records are left alone.
+policy: sync
+registry: txt
+txtOwnerId: homelab-k3s
+
+# Zones this instance may manage. Other hosts (e.g. *.apps.home.lab) are ignored.
+domainFilters:
+- quocdinh.dev
+- vivu.dev
+
+# React to Ingress changes immediately instead of waiting for the 1-minute loop
+triggerLoopOnEvent: true
+
+extraArgs:
+# Orange cloud: traffic goes through Cloudflare, required for CNAMEs into a tunnel
+- --cloudflare-proxied
+# Point every record at the K3s tunnel instead of 10.10.50.200 that Traefik writes into Ingress status
+- --default-targets=a30c4379-4a41-4cb4-a0da-c2a48bdcf40a.cfargotunnel.com
+- --force-default-targets

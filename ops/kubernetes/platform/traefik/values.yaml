@@ -1,10 +1,10 @@
-# Values cho Helm chart traefik (https://traefik.github.io/charts).
-# Chart có schema chặt: khóa nào không có trong schema sẽ bị từ chối.
+# Values for the traefik Helm chart (https://traefik.github.io/charts).
+# The chart has a strict schema: unknown keys are rejected.
 
 service:
-  # Service mặc định của chart đã là LoadBalancer (service.spec.type), không khai báo lại
+  # The chart's Service is already a LoadBalancer by default (service.spec.type), do not redeclare it
   annotations:
-    # Xin đúng IP này từ MetalLB, để Caddy luôn trỏ về một địa chỉ cố định
+    # Request exactly this IP from MetalLB, so Caddy always points to a fixed address
     metallb.io/loadBalancerIPs: 10.10.50.200
 
 ingressClass:
@@ -14,13 +14,15 @@ ingressClass:
 
 providers:
   kubernetesIngress:
-    # Ghi IP 10.10.50.200 vào cột ADDRESS của mọi Ingress
+    # Write 10.10.50.200 into the ADDRESS column of every Ingress
     publishedService:
       enabled: true
 
 ports:
   web:
-    # Tin header X-Forwarded-* do Caddy gửi tới (biết request gốc là HTTPS, IP thật của client)
+    # Trust X-Forwarded-* headers (original request was HTTPS, real client IP) when they come
+    # from Caddy, or from the in-cluster cloudflared Pods (K3s Pod range 10.42.0.0/16)
     forwardedHeaders:
       trustedIPs:
       - 10.10.50.20/32
+      - 10.42.0.0/16

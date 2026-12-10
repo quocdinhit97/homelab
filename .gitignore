@@ -7,7 +7,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Secret, không bao giờ commit
+# Secrets, never commit
 .env
 .env.*
 *.pem
@@ -32,3 +32,7 @@ crash.log
 # Ansible
 *.retry
 .vault_pass*
+
+# SOPS / age: the private key never goes into the repo
+keys.txt
+*.agekey

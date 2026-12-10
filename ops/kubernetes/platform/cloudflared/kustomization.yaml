@@ -1,0 +1,17 @@
+# cloudflared for the K3s tunnel: Internet → Cloudflare → tunnel → cloudflared Pod → Traefik.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: cloudflared
+
+resources:
+- deployment.yaml
+
+configMapGenerator:
+- name: cloudflared-config
+  files:
+  - config.yaml
+
+# Decrypt credentials.sops.yaml with KSOPS
+generators:
+- secret-generator.yaml

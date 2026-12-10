@@ -1,0 +1,37 @@
+# external-dns: creates/deletes Cloudflare DNS records from Ingress hosts.
+# 3 sources: the upstream chart, values from this repo, and the token Secret (decrypted by KSOPS).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: external-dns
+  namespace: argocd
+
+spec:
+  project: homelab
+
+  sources:
+  - repoURL: https://kubernetes-sigs.github.io/external-dns/
+    chart: external-dns
+    targetRevision: 1.23.0   # check with `helm search repo external-dns/external-dns`
+    helm:
+      releaseName: external-dns
+      valueFiles:
+      - $values/ops/kubernetes/platform/external-dns/values.yaml
+  - repoURL: https://github.com/quocdinhit97/homelab.git
+    targetRevision: main
+    ref: values
+  - repoURL: https://github.com/quocdinhit97/homelab.git
+    targetRevision: main
+    path: ops/kubernetes/platform/external-dns/secret
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: external-dns
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true

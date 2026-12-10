@@ -58,9 +58,10 @@ service:
 # This block is for setting up the ingress for more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
 ingress:
   enabled: true
-  className: traefik   # Traefik cài qua Argo CD (platform/traefik)
+  className: traefik   # Traefik installed by Argo CD (platform/traefik)
   hosts:
-  - host: nginx-demo.apps.quocdinh.dev
+  # Public: external-dns creates the Cloudflare CNAME, the K3s tunnel forwards to Traefik
+  - host: nginx-demo.quocdinh.dev
     paths:
     - path: /
       pathType: Prefix

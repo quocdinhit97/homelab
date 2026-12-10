@@ -28,7 +28,7 @@ ops/
 
 ## Dựng lại từ đầu
 
-1. `tofu/`: tạo VM/LXC, cấu hình MikroTik, Cloudflare. 🚧 chưa có code.
+1. `tofu/`: tạo VM/LXC, cấu hình MikroTik, Cloudflare. Có `tofu/cloudflare` (tunnel cũ, DNS ngoài K3s, Access + Keycloak, xem README trong thư mục và chương 16 trong `docs/`). Proxmox, MikroTik 🚧.
 2. `ansible/`: cài K3s và các service trong LXC. Hiện có role `caddy` (Caddyfile qua PR, workflow `.github/workflows/caddy.yml`, chương 14 trong `docs/`). Các role khác 🚧. Hiện K3s đã cài tay: master là VM `10.10.50.30`, worker là Dell (`dell-worker`). Xem chương 10 trong `docs/`.
 3. **Bootstrap Argo CD** (chạy tay 1 lần, từ máy có kubeconfig, đứng ở gốc repo):
    ```bash
@@ -41,23 +41,29 @@ ops/
    - Từ đây root app sync `kubernetes/applications/`, trong đó có Application `argocd`: Argo CD tự quản lý chính nó. Muốn đổi cấu hình Argo CD thì sửa `bootstrap/argocd/values.yaml` rồi push, không chạy `helm` tay nữa.
    - Mật khẩu admin lần đầu: `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}"` (base64).
    - Nếu repo `homelab` để private, phải thêm credential cho repo trước (🚧 TODO).
+   - **Trước** lệnh `helm` ở trên, tạo Secret chứa private key age để repo-server giải mã SOPS (KSOPS):
+     ```bash
+     kubectl create namespace argocd
+     kubectl -n argocd create secret generic sops-age --from-file=keys.txt=<đường dẫn tới keys.txt>
+     ```
 
 ### Thứ tự triển khai tiếp theo trong cluster
 
 1. Argo CD (bước 3 ở trên). ✅
 2. Tắt `servicelb`, `traefik` đi kèm K3s, rồi MetalLB (pool `.200-.220`) và Traefik (VIP `.200`) qua Argo CD. ✅ Xem chương 13 trong `docs/`.
-3. cert-manager, public `*.apps` qua Cloudflare.
-4. SOPS hoặc Sealed Secrets.
-5. Deploy `nginx-demo` chạy trọn từ Internet tới Pod.
+3. SOPS + age, KSOPS trong Argo CD. Xem chương 15 trong `docs/`.
+4. Public app: external-dns (Cloudflare) + tunnel `homelab-k3s` (cloudflared trong cluster → Traefik). `nginx-demo.quocdinh.dev` chạy trọn từ Internet tới Pod. Xem chương 15.
 
 ## Thêm một ứng dụng vào K3s
 
 1. Tạo chart ở `kubernetes/apps/<ten-app>/`.
-2. Tạo `kubernetes/applications/<ten-app>.yaml` với `project: homelab`, `path: ops/kubernetes/apps/<ten-app>`.
+2. Tạo `kubernetes/applications/<ten-app>.yaml` với `project: homelab`, `path: ops/kubernetes/apps/<ten-app>`, `destination.namespace: <ten-app>` và `CreateNamespace=true`.
 3. Commit, push. Argo CD tự deploy.
+4. Muốn public: thêm host `<ten-app>.quocdinh.dev` (hoặc domain khác trong `domainFilters` của external-dns) vào Ingress. external-dns tự tạo CNAME về tunnel `homelab-k3s`. Xóa host thì record tự xóa.
 
 ## Secret
 
 - Không commit secret dạng plain text, kể cả trong `values.yaml`, `*.tfvars`, inventory.
-- Mã hóa bằng **SOPS + age** trước khi commit (file `*.sops.yaml`). Trong cluster dùng sealed-secrets hoặc SOPS. 🚧 chưa cấu hình.
+- Mã hóa bằng **SOPS + age** trước khi commit (file `*.sops.yaml`, quy tắc ở `.sops.yaml` gốc repo). Trong cluster, Argo CD giải mã bằng KSOPS: thư mục có `kustomization.yaml` + `secret-generator.yaml` trỏ tới file `*.sops.yaml`.
+- Private key age (`keys.txt`) không commit, cất thêm một bản ngoài máy. Trong cluster nó nằm ở Secret `argocd/sops-age`.
 - State của OpenTofu (`*.tfstate`) chứa secret, không commit, cất ngoài repo.

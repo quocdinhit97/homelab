@@ -59,7 +59,8 @@ Thứ tự boot: PostgreSQL → Caddy → cloudflared → Tailscale → Keycloak
 - **Nội bộ**: client hỏi DNS MikroTik, mọi `*.home.lab` → Caddy `10.10.50.20`, Caddy `tls internal` rồi proxy:
   `pve.home.lab` → `https://10.10.50.10:8006`, `aruba.home.lab` → `https://10.10.12.3:4343`, `zte.home.lab` → `https://192.168.4.3`.
   `postgres.home.lab` cần record riêng → `.25` (Caddy không proxy TCP 5432).
-- **Public**: Internet → Cloudflare (domain `quocdinh.dev`) → 1 tunnel, 2 connector (Dell + LXC `.111`) → Caddy (site `http://`) → service.
+- **Public (ngoài K3s)**: Internet → Cloudflare (domain `quocdinh.dev`) → tunnel cũ, 2 connector (Dell + LXC `.111`) → Caddy (site `http://`) → service. App trong K3s dùng tunnel riêng `homelab-k3s`, xem mục K3s.
+- Domain trên Cloudflare đang quản lý bằng external-dns: `quocdinh.dev`, `vivu.dev`.
   `pve.quocdinh.dev` → Proxmox (có Cloudflare Access), `auth.quocdinh.dev` → Keycloak `.50:8080` (gửi `X-Forwarded-*`), Immich và vài service test (hostname, route chưa ghi lại).
   Lưu ý: mọi origin phải tới được từ cả 2 connector; khi bật firewall, LXC `.111` sẽ không vào được Work.
 - **Từ xa**: Tailscale, MagicDNS `taila131e8.ts.net`. Subnet route `10.10.12.0/24`, `10.10.50.0/24`. Split DNS `home.lab` → `10.10.12.1`, `10.10.50.1`.
@@ -82,17 +83,20 @@ Thứ tự boot: PostgreSQL → Caddy → cloudflared → Tailscale → Keycloak
 - `k3s.home.lab` cần record DNS riêng → `.30` (không qua Caddy). kubeconfig lấy từ `/etc/rancher/k3s/k3s.yaml`, đổi server sang `10.10.50.30`, không commit.
 - Node: `k3s-master` (VM .30), `homelab-master` (Dell worker, chưa đổi tên). K3s tắt `servicelb` và `traefik` đi kèm (`/etc/rancher/k3s/config.yaml`).
 - Argo CD đang chạy (Helm bootstrap, Application `argocd` tự quản lý). Platform qua Argo CD: MetalLB (L2, pool .200-.220, chỉ quảng bá trên k3s-master), Traefik (VIP .200, IngressClass mặc định).
-- Luồng: `*.apps.home.lab`, `argocd.home.lab` → Caddy (tls internal) → Traefik .200 → app. Public `*.apps.quocdinh.dev` chưa làm (Universal SSL không bao wildcard 2 cấp).
+- Luồng nội bộ: `*.apps.home.lab`, `argocd.home.lab` → Caddy (tls internal) → Traefik .200 → app.
+- Luồng public (🚧 code đã viết, chờ tạo tunnel/token): `<app>.quocdinh.dev`, `<app>.vivu.dev` → Cloudflare → tunnel `homelab-k3s` (locally-managed, config trong `ops/kubernetes/platform/cloudflared`) → 2 Pod cloudflared → `traefik.traefik.svc:80` → app. DNS do external-dns (chart 1.23.0, `policy: sync`, TXT owner `homelab-k3s`, `--force-default-targets` về `<TUNNEL_ID>.cfargotunnel.com`) tạo từ host trong Ingress. Tên public một cấp vì Universal SSL không phủ 2 cấp.
+- Secret: SOPS + age (`.sops.yaml` gốc repo), Argo CD repo-server giải mã bằng KSOPS v4.5.1, private key ở Secret `argocd/sops-age` (tạo tay lúc bootstrap).
 - Immich ở lại Docker trên Dell, chỉ chuyển vào K3s khi có storage dùng chung (NAS/NFS).
 
 ## Kế hoạch
 
 1. Static lease cho Dell, record `k3s.home.lab`.
-2. Trong cluster: public app qua tunnel (chọn cách đặt tên), cert-manager, SOPS/Sealed Secrets.
+2. Trong cluster: tạo key age + Secret `sops-age`, tunnel `homelab-k3s`, API token Cloudflare (DNS Edit cho quocdinh.dev, vivu.dev) rồi bật external-dns + cloudflared (chương 15).
 3. Backup Immich: Restic hoặc Kopia (ảnh + DB dump), 3-2-1: NAS/ổ ngoài + cloud (vd. Backblaze B2), test restore. Backup job Proxmox.
 4. Phần cứng: ổ backup → NVMe 1 TB cho ThinkCentre → UPS + NUT → dây LAN cho Dell (`ether5`). Chi tiết ở trang Đánh giá phần cứng.
 5. Proxmox bằng OpenTofu (`bpg/proxmox`) + Ansible. Ban đầu chạy tay, sau đó plan khi mở PR, apply khi merge qua GitHub Actions self-hosted runner trong HOMELAB.
 6. Bật firewall tách mạng kèm các ngoại lệ ở trên.
+8. Cloudflare bằng OpenTofu (🚧 code đã viết ở `ops/tofu/cloudflare`, chương 16): import tunnel cũ + DNS pve/auth/Immich, Access với IdP Keycloak (realm `homelab`, client `cloudflare-access`) + OTP dự phòng, `/admin` của Keycloak chỉ OTP. State: backend `pg` trên LXC `.25` (database `tofu_state`, schema theo thư mục), mã hóa pbkdf2/aes_gcm. Secret: `ops/tofu/cloudflare/secrets.sops.yaml`, nạp bằng `ops/tofu/load-secrets.ps1`. Sau đó bỏ service test, tắt connector trên Dell.
 7. Chuẩn hóa service public, tắt connector cloudflared trên Dell. Cấu hình Keycloak (SSO).
 
 ## Câu hỏi còn mở

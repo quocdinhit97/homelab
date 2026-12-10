@@ -1,5 +1,5 @@
-# Dải IP và cách quảng bá của MetalLB.
-# Wave -1: chạy sau metallb. Nếu CRD chưa có, bỏ qua dry-run và thử lại.
+# MetalLB IP pool and advertisement.
+# Wave -1: runs after metallb. If the CRDs are not there yet, skip dry-run and retry.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 

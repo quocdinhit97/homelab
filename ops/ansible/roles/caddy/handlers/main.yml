@@ -1,5 +1,5 @@
 ---
-# Chỉ chạy khi Caddyfile thực sự thay đổi. Reload không làm rớt kết nối đang mở.
+# Only runs when the Caddyfile actually changed. A reload does not drop open connections.
 - name: Reload caddy
   ansible.builtin.systemd:
     name: caddy
