@@ -82,23 +82,39 @@ Luồng OIDC: người dùng mở `pve.quocdinh.dev` → Access chuyển sang `a
 
 ### Cho Keycloak biết nó đứng sau proxy
 
-Keycloak nằm sau Cloudflare và Caddy, nhận HTTP nhưng người dùng thấy HTTPS. Nếu không nói cho nó biết, nó sẽ tạo link `http://10.10.50.50:8080/...` và đăng nhập hỏng. Trong LXC Keycloak, file `conf/keycloak.conf` (Keycloak 25 trở lên):
+Keycloak nằm sau Cloudflare và Caddy, nhận HTTP nhưng người dùng thấy HTTPS. Nếu không nói cho nó biết, nó sẽ tạo link `http://10.10.50.50:8080/...` và đăng nhập hỏng. Keycloak chạy bằng Docker trong LXC `10.10.50.50`, cấu hình qua biến môi trường trong `docker-compose.yml`:
 
-```properties
-hostname=https://auth.quocdinh.dev
-proxy-headers=xforwarded
-http-enabled=true
+```yaml
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:<VERSION>
+    command: start
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HOSTNAME_STRICT: "false"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: <PASSWORD>   # chỉ dùng lần đầu, đổi ngay sau khi đăng nhập
 ```
 
-- `hostname`: địa chỉ công khai, Keycloak dùng để tạo mọi URL.
-- `proxy-headers=xforwarded`: tin header `X-Forwarded-*`. Caddy đã gửi sẵn `X-Forwarded-Proto https` cho `auth.quocdinh.dev`.
-- `http-enabled`: cho phép nhận HTTP từ Caddy, HTTPS đã được Cloudflare lo.
+- `command: start`: chế độ production. Chế độ này mặc định **tắt** cổng HTTP, chỉ mở HTTPS 8443.
+- `KC_HTTP_ENABLED`: mở lại cổng HTTP 8080 cho Caddy gọi vào. Thiếu dòng này, Caddy gọi `:8080` không ai trả lời và người dùng thấy lỗi 502.
+- `ports: "8080:8080"`: đưa cổng của container ra địa chỉ của LXC, để Caddy ở `10.10.50.20` gọi được `10.10.50.50:8080`. Không ghi `127.0.0.1:8080:8080`, vì như vậy chỉ chính LXC gọi được.
+- `KC_PROXY_HEADERS=xforwarded`: tin header `X-Forwarded-*` từ Caddy, nhờ đó Keycloak biết người dùng đang ở `https://auth.quocdinh.dev` hay `https://auth.home.lab`.
+- `KC_HOSTNAME_STRICT=false`, và không đặt `KC_HOSTNAME`: Keycloak lấy tên miền theo từng request, nên cả tên public lẫn `auth.home.lab` đều dùng được. Nếu ghi cứng `KC_HOSTNAME=https://auth.quocdinh.dev`, mọi truy cập bằng tên nội bộ sẽ bị chuyển sang tên public.
+
+Kiểm tra từ LXC Caddy: `curl -sI http://10.10.50.50:8080/realms/master` phải trả `HTTP/1.1 200`.
+
+Mỗi tên miền là một *issuer* khác nhau trong token. Cloudflare Access và mọi app OIDC luôn dùng `auth.quocdinh.dev`, còn `auth.home.lab` để vào trang quản trị từ trong nhà hoặc qua Tailscale. Caddy có thêm site `auth.home.lab` với `tls internal`.
 
 Xem phiên bản bằng `bin/kc.sh --version`. Bản cũ hơn 25 dùng `proxy=edge` thay cho `proxy-headers`. Khởi động lại Keycloak sau khi sửa.
 
 ### Realm, người dùng và client
 
-Vào `https://auth.quocdinh.dev/admin` bằng tài khoản admin:
+Vào `https://auth.home.lab/admin` (từ trong nhà hoặc qua Tailscale) bằng tài khoản admin:
 
 1. **Tạo realm `homelab`**. Realm `master` chỉ để quản trị Keycloak, người dùng thật nằm ở realm riêng.
 2. **Users → Add user**: username, email, bật **Email verified**. Tab **Credentials** đặt mật khẩu. Nên bật thêm OTP: **Required user actions → Configure OTP**.
@@ -109,9 +125,26 @@ Vào `https://auth.quocdinh.dev/admin` bằng tài khoản admin:
    - **Valid redirect URIs**: `https://<TEAM_NAME>.cloudflareaccess.com/cdn-cgi/access/callback`. `<TEAM_NAME>` xem ở Zero Trust → Settings → Custom Pages.
 4. Tab **Credentials** của client: chép **Client secret**, lát nữa đưa vào `secrets.sops.yaml`.
 
-:::warning Đừng để Keycloak bảo vệ chính nó
-Trang `/admin` của Keycloak đang public. Lát nữa OpenTofu sẽ đặt Access trước `auth.quocdinh.dev/admin`, nhưng chỉ dùng **OTP**. Nếu dùng Keycloak để đăng nhập vào trang quản trị Keycloak, chỉ cần Keycloak lỗi là bị khóa ngoài.
-:::
+### Chỉ public những gì Internet cần
+
+Người ngoài chỉ cần hai thứ ở Keycloak: trang đăng nhập và các endpoint OIDC, đều nằm dưới `/realms/homelab/...`, cộng với CSS, JS ở `/resources/...`. Trang quản trị `/admin` và realm `master` (nơi tài khoản admin đăng nhập) không có lý do gì phải ra Internet. Để chúng public là mời bot thử mật khẩu admin cả ngày.
+
+Cách gọn nhất là chặn ngay ở Caddy, trong site public:
+
+```
+http://auth.quocdinh.dev {
+	@internal_only path /admin /admin/* /realms/master /realms/master/*
+	respond @internal_only 404
+
+	reverse_proxy 10.10.50.50:8080 { ... }
+}
+```
+
+- `@internal_only`: một *matcher* có tên, khớp các đường dẫn liệt kê sau `path`. `/admin` và `/admin/*` phủ cả giao diện lẫn admin REST API.
+- `respond @internal_only 404`: trả 404 luôn, request không bao giờ tới Keycloak. Dùng 404 thay vì 403 để bên ngoài không biết trang đó có tồn tại.
+- Site `auth.home.lab` không có hai dòng này, nên từ trong nhà hoặc qua Tailscale vẫn quản trị bình thường.
+
+Có thể dùng Cloudflare Access để chặn `/admin` thay cho Caddy, nhưng như vậy trang quản trị vẫn mở ra Internet sau một lớp đăng nhập. Chặn hẳn ở Caddy đơn giản hơn, và quản trị đã có Tailscale lo.
 
 ## Bước 3: chuẩn bị OpenTofu
 
@@ -216,7 +249,7 @@ tofu -chdir=ops/tofu/cloudflare plan
 - `will be imported` kèm `~ update in-place`: code khác thực tế. Xem từng dòng: nếu thực tế mới đúng thì sửa code cho khớp, nếu code mới đúng thì cứ để.
 - `must be replaced` hoặc `will be destroyed`: dừng lại, đọc kỹ. Với tunnel và DNS, thay thế nghĩa là gián đoạn.
 
-Lặp lại sửa code, plan, cho tới khi plan chỉ còn những thay đổi mình thật sự muốn: tạo IdP Keycloak, tạo app Keycloak admin, gắn Keycloak vào app Proxmox. Đây là kỹ năng quan trọng nhất khi đưa hạ tầng có sẵn vào code.
+Lặp lại sửa code, plan, cho tới khi plan chỉ còn những thay đổi mình thật sự muốn: tạo IdP Keycloak, gắn Keycloak vào app Proxmox. Đây là kỹ năng quan trọng nhất khi đưa hạ tầng có sẵn vào code.
 
 ## Bước 5: apply và thử đăng nhập
 
@@ -228,7 +261,7 @@ OpenTofu in lại plan và chờ gõ `yes`. Sau khi xong:
 
 1. Zero Trust → Settings → Authentication → **Keycloak → Test**. Thấy trang Keycloak rồi quay về với email của mình là OIDC đã thông.
 2. Mở `pve.quocdinh.dev` trong cửa sổ ẩn danh: chọn Keycloak, đăng nhập, vào được Proxmox.
-3. Mở `auth.quocdinh.dev/admin`: phải hỏi mã OTP qua email trước.
+3. Mở `auth.quocdinh.dev/admin`: phải ra 404. Trang quản trị chỉ vào được qua `auth.home.lab`.
 
 Thành công thì xóa `imports.tf`, chạy `plan` lần nữa: phải ra `No changes`.
 

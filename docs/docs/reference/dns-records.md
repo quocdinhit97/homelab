@@ -14,6 +14,7 @@ Mọi tên `*.home.lab` đều trỏ về **Caddy `10.10.50.20`**. Caddy dựa v
 | `pve.home.lab` | `10.10.50.20` | Proxmox `https://10.10.50.10:8006` |
 | `aruba.home.lab` | `10.10.50.20` | Aruba Instant `https://10.10.12.3:4343` |
 | `zte.home.lab` | `10.10.50.20` | ZTE E1600 `https://192.168.4.3` |
+| `auth.home.lab` | `10.10.50.20` | Keycloak `http://10.10.50.50:8080` |
 | `*.apps.home.lab` | `10.10.50.20` | Traefik `10.10.50.200` (ứng dụng trong K3s) |
 | `argocd.home.lab` | `10.10.50.20` | Traefik `10.10.50.200` → Argo CD |
 | `postgres.home.lab` | `10.10.50.20` | Không có, xem cảnh báo bên dưới |

@@ -1,0 +1,11 @@
+# Secrets for Argo CD SSO (Keycloak OIDC).
+# The Secret carries the label app.kubernetes.io/part-of=argocd, so argocd-cm can
+# reference it as $argocd-oidc-keycloak:clientSecret (see bootstrap/argocd/values.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: argocd
+
+# Decrypt oidc-keycloak.sops.yaml with KSOPS
+generators:
+- secret-generator.yaml

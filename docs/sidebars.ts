@@ -24,6 +24,7 @@ const sidebars: SidebarsConfig = {
         'journey/caddy-gitops',
         'journey/public-apps-gitops',
         'journey/cloudflare-opentofu',
+        'journey/argocd-sso',
       ],
     },
   ],

@@ -4,6 +4,11 @@
  *   từ phía trên không đè lên chữ.
  */
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
+// Mermaid gọi `selection.transition()` khi rê chuột ra khỏi node (tooltip).
+// Mermaid import `select` từ gói "d3", webpack tree-shake mất phần d3-transition
+// gắn `.transition()` vào selection, nên hover báo "tooltipElem.transition is not a function".
+// Import trực tiếp để chắc chắn d3-transition được nạp.
+import 'd3-transition';
 
 const DONE = 'data-homelab-enhanced';
 

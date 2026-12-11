@@ -15,6 +15,38 @@ configs:
     # Let kustomize run the KSOPS plugin (decrypts *.sops.yaml files into Secrets)
     kustomize.buildOptions: --enable-alpha-plugins --enable-exec
 
+    # Public URL of Argo CD, used to build the OIDC callback: https://argocd.home.lab/auth/callback
+    url: https://argocd.home.lab
+
+    # Keep the local admin account as break-glass, for when Keycloak or the Internet is down
+    admin.enabled: true
+
+    # SSO: Argo CD talks to Keycloak directly over OIDC (no Dex).
+    # The issuer is the public name: the browser and the argocd-server Pod must see the same issuer,
+    # and auth.quocdinh.dev has a public certificate, so no custom rootCA is needed.
+    # clientSecret uses the $<secret>:<key> syntax: Secret argocd-oidc-keycloak (labeled part-of=argocd),
+    # decrypted by KSOPS from ops/kubernetes/platform/argocd-sso.
+    oidc.config: |
+      name: Keycloak
+      issuer: https://auth.quocdinh.dev/realms/homelab
+      clientID: argocd
+      clientSecret: $argocd-oidc-keycloak:clientSecret
+      requestedScopes: ["openid", "profile", "email", "groups"]
+      # Must be shorter than the Keycloak access token lifespan (5 min by default)
+      refreshTokenThreshold: 2m
+      # End the Keycloak session too on logout, then come back to Argo CD
+      logoutURL: https://auth.quocdinh.dev/realms/homelab/protocol/openid-connect/logout?id_token_hint={{token}}&post_logout_redirect_uri={{logoutRedirectURL}}
+
+  rbac:
+    # Members of the Keycloak group argocd-admins get full admin rights.
+    # The local admin account is always role:admin, independent of this file.
+    policy.csv: |
+      g, argocd-admins, role:admin
+    # Anyone else who logs in through Keycloak gets no permissions at all
+    policy.default: ""
+    # Read group membership from the "groups" claim of the token
+    scopes: "[groups]"
+
 # KSOPS: the repo-server decrypts SOPS files while rendering manifests, so the real Secret only exists in the cluster.
 # The age private key lives in the `sops-age` Secret (created by hand once at bootstrap, see ops/README.md).
 repoServer:
@@ -46,7 +78,7 @@ repoServer:
     secret:
       secretName: sops-age
 
-# No SSO through Dex yet. Later: connect Keycloak directly via OIDC.
+# Dex is not needed: Keycloak speaks OIDC, so Argo CD connects to it directly (configs.cm.oidc.config).
 dex:
   enabled: false
 

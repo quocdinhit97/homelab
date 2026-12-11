@@ -62,19 +62,5 @@ resource "cloudflare_zero_trust_access_application" "pve" {
   }]
 }
 
-# Keycloak admin console: OTP ONLY. Protecting Keycloak with Keycloak itself
-# would lock us out whenever Keycloak is broken.
-resource "cloudflare_zero_trust_access_application" "keycloak_admin" {
-  account_id                = local.account_id
-  name                      = "Keycloak admin"
-  type                      = "self_hosted"
-  domain                    = "auth.quocdinh.dev/admin"
-  session_duration          = "8h"
-  allowed_idps              = [cloudflare_zero_trust_access_identity_provider.otp.id]
-  auto_redirect_to_identity = true
-
-  policies = [{
-    id         = cloudflare_zero_trust_access_policy.owners.id
-    precedence = 1
-  }]
-}
+# No Access app for the Keycloak admin console: Caddy returns 404 for /admin and
+# /realms/master on auth.quocdinh.dev, admin is only reachable via https://auth.home.lab.

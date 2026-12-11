@@ -1,0 +1,16 @@
+# TEMPLATE, holds no real secret. Usage:
+#   cp oidc-keycloak.example.yaml oidc-keycloak.sops.yaml
+#   replace <CLIENT_SECRET> with the secret from Keycloak (realm homelab > Clients > argocd > Credentials)
+#   sops -e -i oidc-keycloak.sops.yaml
+# Only commit the .sops.yaml file AFTER it is encrypted.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: argocd-oidc-keycloak
+  namespace: argocd
+  labels:
+    # Required: Argo CD only resolves $<secret>:<key> references in secrets with this label
+    app.kubernetes.io/part-of: argocd
+type: Opaque
+stringData:
+  clientSecret: <CLIENT_SECRET>

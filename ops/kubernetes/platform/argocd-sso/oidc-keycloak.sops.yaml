@@ -1,0 +1,31 @@
+# TEMPLATE, holds no real secret. Usage:
+#   cp oidc-keycloak.example.yaml oidc-keycloak.sops.yaml
+#   replace <CLIENT_SECRET> with the secret from Keycloak (realm homelab > Clients > argocd > Credentials)
+#   sops -e -i oidc-keycloak.sops.yaml
+# Only commit the .sops.yaml file AFTER it is encrypted.
+apiVersion: v1
+kind: Secret
+metadata:
+    name: argocd-oidc-keycloak
+    namespace: argocd
+    labels:
+        # Required: Argo CD only resolves $<secret>:<key> references in secrets with this label
+        app.kubernetes.io/part-of: argocd
+type: Opaque
+stringData:
+    clientSecret: ENC[AES256_GCM,data:gqczNzsatg7j1Bi95qv0CDJ93tn4DnTj4bky3j0p4QB6YFnH32RVqI5EjKTQr1uVjKbdIjrT/405hYgm/G6O/pxIZCp5yUavvRAsSYUAZO0NUWWYPUQ=,iv:pgkHdF5Ui/bZ+NeCosKEIPU76V51k8AGhK2+kZIhoNE=,tag:OAUKbBe4CrxM2MZtQlMDiA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBlTEhqWXdHMG80a3ZMcGVR
+            WmFPRzB2Y2JweUtFWDk4ekFZVmtnUlBaMHpZCmw2TmoxQm1hbHcvTkpSY0lackpo
+            NC96bGlhSDJQS252NDdlSUtFU2JnY2MKLS0tIHBiTE5zVE1LVXhFRkZNWGU0S2Nk
+            N0I5THFKenlLaVVlTWZwMlFPQVRZdWcKt+h5Nk49+vtu6D4WkAHgti/Z5BGc3X72
+            Gd9bNOnq+tFXFRUS3C+mtBm6Kd3nvJHMJTH2DlTiwCXI4VDhaIGE7Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1vccydknp7trnskpkzu42ns4mtkhdzyc4au0e9fkzp2qu5y6wqd8qlcg8yg
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-11T09:34:55Z"
+    mac: ENC[AES256_GCM,data:VgMEDajo//icZQ2/dK2FG7FFHNY6AttET991ZfUBlvT3anUx2m5amKZSFkVgHk3GAkcJP/rMRgOzYGtay7W/koiGT+WXJtYc7ghSVplaSOrcaQjg3Drh2rYFSlPu29TETWIvyh2cCn6EG5l6g4aAGLUeS/2NAftlgYYt8GB7Wec=,iv:sgzqp6amBQvc9TETbUxd7uHNOAqdYFBvtxMdKtNWQDk=,tag:Bv1lc/AlEEMI2FBIwWqBJA==,type:str]
+    version: 3.13.3

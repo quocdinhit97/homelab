@@ -3,7 +3,7 @@
 # delete this file: imports are one-off, the resource code is what stays.
 #
 # Finding IDs: see ops/tofu/cloudflare/README.md, section "Tìm ID để import".
-# Do NOT import things that do not exist yet (e.g. Keycloak IdP, Keycloak admin app): OpenTofu creates them.
+# Do NOT import things that do not exist yet (e.g. the Keycloak IdP): OpenTofu creates them.
 
 import {
   to = cloudflare_zero_trust_tunnel_cloudflared_config.homelab

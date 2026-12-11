@@ -238,6 +238,50 @@ extraArgs:
 
 Thêm domain thứ ba: thêm vào `domainFilters` và thêm zone đó vào token.
 
+### Một vòng làm việc của external-dns
+
+external-dns không chạy theo kiểu "nhận lệnh rồi làm". Nó là một vòng lặp so sánh: mỗi phút một lần (và ngay khi có Ingress thay đổi, nhờ `triggerLoopOnEvent`), nó tự hỏi "DNS **nên** trông thế nào" rồi so với "DNS **đang** thế nào" trên Cloudflare, và chỉ sửa phần chênh lệch. Đây cũng là tư duy của Argo CD, chỉ khác là đích đến là Cloudflare chứ không phải cluster.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant G as 🐙 Git
+  participant A as 🚀 Argo CD
+  participant K as ☸️ Kubernetes API
+  participant E as 🔁 external-dns
+  participant C as ☁️ Cloudflare API
+  G->>A: push: Ingress có host nginx-demo.quocdinh.dev
+  A->>K: apply Ingress
+  K-->>E: sự kiện: Ingress thay đổi (watch)
+  E->>K: liệt kê mọi Ingress, lấy danh sách host
+  Note over E: Lọc theo domainFilters<br/>bỏ *.apps.home.lab<br/>target = TUNNEL_ID.cfargotunnel.com
+  E->>C: liệt kê record + TXT trong zone quocdinh.dev, vivu.dev
+  Note over E: So sánh "nên có" với "đang có"<br/>lập kế hoạch CREATE / UPDATE / DELETE
+  E->>C: CREATE CNAME nginx-demo → tunnel (proxied)
+  E->>C: CREATE TXT cname-nginx-demo "owner=homelab-k3s"
+  Note over E: Ngủ tới vòng sau (1 phút)<br/>hoặc tới sự kiện kế tiếp
+```
+
+Bước quan trọng nhất là bước 7: quyết định làm gì với từng hostname. Ở đây TXT "chủ sở hữu" đóng vai trò cái khóa:
+
+```mermaid
+flowchart TD
+  H["Host trong Ingress<br/>vd. nginx-demo.quocdinh.dev"] --> F{"Thuộc domainFilters?"}
+  F -- Không --> S1["Bỏ qua<br/>(vd. *.apps.home.lab)"]
+  F -- Có --> R{"Cloudflare đã có<br/>record cùng tên?"}
+  R -- Chưa --> C["CREATE CNAME → tunnel<br/>+ TXT owner=homelab-k3s"]
+  R -- Có --> O{"TXT owner<br/>= homelab-k3s?"}
+  O -- Có --> U["UPDATE nếu target khác<br/>không thì để yên"]
+  O -- Không --> S2["Bỏ qua, không ghi đè<br/>(record tạo tay)"]
+  X["Host biến mất khỏi Ingress"] --> O2{"TXT owner<br/>= homelab-k3s?"}
+  O2 -- Có --> D["DELETE CNAME + TXT"]
+  O2 -- Không --> S3["Để yên"]
+```
+
+Nhánh "Bỏ qua, không ghi đè" là lý do nếu trên dashboard đã có sẵn một record `nginx-demo` tạo tay từ trước, external-dns sẽ im lặng không làm gì, log cũng chẳng báo lỗi. Nó không biết record đó có phải của ai đang dùng không, nên chọn cách an toàn: không đụng vào. Muốn external-dns tiếp quản thì xóa record tay đi, vòng sau nó tự tạo lại kèm TXT của mình.
+
+Cái TXT `cname-nginx-demo.quocdinh.dev` trông hơi thừa, nhưng nhờ nó mà `policy: sync` dám xóa: external-dns chỉ xóa những gì có "chữ ký" của chính nó, nên `pve.quocdinh.dev` hay record email của domain luôn an toàn.
+
 ## Bước 5: public một app
 
 Đây là phần thưởng cho mọi bước ở trên. Trong `ops/kubernetes/apps/nginx-demo/values.yaml`:
@@ -269,13 +313,96 @@ Xem external-dns làm gì:
 kubectl -n external-dns logs deploy/external-dns
 ```
 
-Thấy dòng `CREATE` cho `nginx-demo.quocdinh.dev` là xong. Kiểm tra từ ngoài: `nslookup nginx-demo.quocdinh.dev 1.1.1.1` trả về IP của Cloudflare.
+Thấy dòng `CREATE` cho `nginx-demo.quocdinh.dev` là xong. Log chỉ in khi có thay đổi: nếu record đã được tạo từ vòng trước, chỉ thấy `All records are already up to date`. Cách chắc nhất là hỏi DNS từ ngoài: `Resolve-DnsName nginx-demo.quocdinh.dev -Server 1.1.1.1` trả về IP của Cloudflare.
 
 Muốn `nhatky.vivu.dev`? Chỉ cần một dòng `host: nhatky.vivu.dev` trong Ingress của app đó.
 
 :::warning App có trang quản trị
 external-dns chỉ tạo DNS, không bật Cloudflare Access. App có giao diện quản trị phải có đăng nhập riêng hoặc Access policy trước khi thêm host public.
 :::
+
+## Hành trình của một request
+
+App đã lên, giờ thử đi theo một request từ lúc gõ `https://nginx-demo.quocdinh.dev` cho tới khi trang hiện ra. Hiểu đường đi này thì khi có lỗi sẽ biết ngay nên nhìn vào chặng nào.
+
+Nhìn tổng thể trước, request đi qua những chặng nào:
+
+```mermaid
+flowchart LR
+  USER@{ device: "user", label: "<b>Trình duyệt</b><br/>nginx-demo.quocdinh.dev" }
+  DNS@{ device: "dns", label: "<b>DNS</b><br/>trả IP Cloudflare" }
+  CF@{ device: "cloudflare:64", label: "<b>Cloudflare edge</b><br/>TLS · Access · cache" }
+  subgraph K3S["K3s · HOMELAB"]
+    CFD@{ device: "cloudflared", label: "<b>cloudflared</b><br/>2 Pod · ns cloudflared" }
+    TRF@{ device: "traefik", label: "<b>Traefik</b><br/>traefik.traefik.svc:80" }
+    APP@{ device: "kubernetes", label: "<b>nginx-demo</b><br/>Pod 10.42.x.x" }
+  end
+  USER e1@-->|1. hỏi tên| DNS
+  USER e2@-->|2. HTTPS| CF
+  CFD e3@-.->|0. mở sẵn tunnel ra ngoài| CF
+  CF e4@-->|3. request qua tunnel| CFD
+  CFD e5@-->|4. HTTP + Host| TRF
+  TRF e6@-->|5. khớp Ingress| APP
+  e1@{ animate: true }
+  e2@{ animate: true }
+  e3@{ animate: true }
+  e4@{ animate: true }
+  e5@{ animate: true }
+  e6@{ animate: true }
+  class e1,e2,e4 ePublic
+  class e3 ePublic
+  class e5,e6 eK8s
+  class K3S zLab
+```
+
+Mũi tên nét đứt (0) là điểm mấu chốt: kết nối tunnel do cloudflared **chủ động mở ra** Cloudflare từ trước. Khi có request (3), Cloudflare chỉ việc gửi ngược xuống trên kết nối đã có, nên nhà mình không cần mở cổng nào.
+
+Rồi đi chi tiết theo thời gian:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as 🧑‍💻 Trình duyệt
+  participant D as 📖 DNS resolver
+  participant CF as ☁️ Cloudflare edge
+  participant T as 🚇 cloudflared Pod
+  participant TR as 🔀 Traefik
+  participant N as 📦 nginx Pod
+  Note over T,CF: Từ trước: mỗi Pod cloudflared đã tự mở<br/>kết nối ra Cloudflare (outbound, QUIC)
+  B->>D: nginx-demo.quocdinh.dev là IP nào?
+  D-->>B: IP anycast của Cloudflare (104.x / 172.67.x)
+  B->>CF: TLS handshake (chứng chỉ *.quocdinh.dev)
+  B->>CF: GET / , Host: nginx-demo.quocdinh.dev
+  Note over CF: Record là CNAME → TUNNEL_ID.cfargotunnel.com<br/>(Access, WAF, cache nếu có, chạy ở đây)
+  CF->>T: đẩy request xuống tunnel homelab-k3s
+  Note over T: Luật ingress duy nhất:<br/>http://traefik.traefik.svc:80<br/>thêm X-Forwarded-Proto: https, Cf-Connecting-IP
+  T->>TR: HTTP, giữ nguyên Host
+  Note over TR: Host khớp Ingress nginx-demo<br/>→ Service nginx-demo → Pod 10.42.x.x
+  TR->>N: HTTP tới IP của Pod
+  N-->>TR: 200 OK + HTML
+  TR-->>T: 200 OK
+  T-->>CF: qua tunnel
+  CF-->>B: HTTPS 200, trang hiện ra
+```
+
+Đi qua từng chặng:
+
+1. **DNS (bước 1, 2).** Vì record bật proxy, Cloudflare không trả về CNAME `cfargotunnel.com` mà trả IP của chính nó. Người ngoài không bao giờ thấy IP nhà mình, và cũng không có IP nào để thấy: nhà mình không mở cổng nào.
+2. **TLS ở edge (bước 3, 4).** HTTPS kết thúc ở Cloudflare bằng chứng chỉ Universal SSL `*.quocdinh.dev`. Đó là lý do tên phải một cấp.
+3. **Vào tunnel (bước 5).** Cloudflare nhìn record, biết hostname này thuộc tunnel `homelab-k3s`, và đẩy request xuống một trong các kết nối mà Pod cloudflared đã mở sẵn từ trước. Chiều kết nối là **từ trong ra**, nên MikroTik không cần port-forward. Có 2 Pod, Cloudflare chọn Pod nào còn sống.
+4. **cloudflared → Traefik (bước 6).** Chỉ có một luật: mọi thứ tới `traefik.traefik.svc.cluster.local:80`. CoreDNS trong cluster phân giải tên Service, request đi thẳng trong mạng Pod, không ra LAN, không qua Caddy hay MetalLB.
+5. **Traefik → Pod (bước 7).** Traefik đọc header `Host`, tìm Ingress có host đó (ở namespace `nginx-demo`), rồi gửi thẳng tới IP Pod sau Service. Nhờ `trustedIPs` có `10.42.0.0/16`, Traefik tin header `X-Forwarded-Proto: https` từ cloudflared, app biết người dùng đang dùng HTTPS.
+6. **Đường về (bước 8 tới 11)** đi ngược lại đúng con đường đó, qua chính kết nối tunnel.
+
+So với đường nội bộ `nginx-demo.apps.home.lab` (MikroTik DNS → Caddy → Traefik VIP `10.10.50.200` → Pod), hai đường chỉ gặp nhau ở Traefik. Một Ingress phục vụ cả hai.
+
+| Triệu chứng | Chặng nghi ngờ | Kiểm tra |
+|---|---|---|
+| Không phân giải được tên | DNS, external-dns | `Resolve-DnsName nginx-demo.quocdinh.dev -Server 1.1.1.1`, log external-dns |
+| Lỗi Cloudflare 1033 | Tunnel không có connector | `kubectl -n cloudflared get pods`, dashboard Tunnels |
+| Lỗi 502 / 504 từ Cloudflare | cloudflared không tới được Traefik | `kubectl -n cloudflared logs deploy/cloudflared` |
+| Trang 404 của Traefik | Host không khớp Ingress nào | `kubectl -n nginx-demo get ingress` |
+| 503 từ Traefik | Service không có Pod sẵn sàng | `kubectl -n nginx-demo get pods,endpoints` |
 
 ## Thứ tự triển khai
 

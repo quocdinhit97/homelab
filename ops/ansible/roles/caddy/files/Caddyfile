@@ -10,7 +10,13 @@ http://pve.quocdinh.dev {
 	}
 }
 
+# Keycloak (public). Cloudflare terminates HTTPS, so tell Keycloak the original request was HTTPS.
+# Only login and OIDC endpoints (/realms/<realm>/..., /resources/...) are public.
+# Admin console, admin REST API and the master realm are internal only: use https://auth.home.lab
 http://auth.quocdinh.dev {
+	@internal_only path /admin /admin/* /realms/master /realms/master/*
+	respond @internal_only 404
+
 	reverse_proxy 10.10.50.50:8080 {
 		header_up X-Forwarded-Proto https
 		header_up X-Forwarded-Host {host}
@@ -26,6 +32,12 @@ pve.home.lab {
 			tls_insecure_skip_verify
 		}
 	}
+}
+
+# Keycloak (internal). Caddy terminates HTTPS here and sends X-Forwarded-* by itself.
+auth.home.lab {
+	tls internal
+	reverse_proxy 10.10.50.50:8080
 }
 
 aruba.home.lab {
